@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio Revente">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Studio Revente</title>
+<style>
+:root{--bg:#f5f2ec;--card:#fff;--ink:#1d1c1a;--muted:#6f6a62;--line:#e4dfd6;--accent:#2f6f62;--accent-soft:#dcebe6;--warn:#a8601c;--danger:#b23a3a;--ok:#2f7d4f;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
+header.top .in{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header.top h1{font-size:18px;margin:0}
+header.top small{color:var(--muted);font-size:12px}
+main{max-width:820px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs .in{max-width:820px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px 9px;font:inherit;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--accent);font-weight:600}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 8px}
+.step{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+textarea{min-height:170px;resize:vertical;line-height:1.4}
+input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+input[type=color]{padding:2px;height:40px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.muted{color:var(--muted);font-size:13px}
+.hint{background:#fff8e8;border:1px solid #efdcae;padding:10px 12px;border-radius:10px;font-size:13px;margin-top:10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.thumb{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#e9e5dd;cursor:pointer;padding:0}
+.thumb.sel{border-color:var(--accent)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .tag{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px}
+.thumb .spin{position:absolute;inset:0;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center;padding:4px}
+.add-photo{display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px dashed #cfc8bb;border-radius:10px;aspect-ratio:3/4;color:var(--muted);font-size:13px;cursor:pointer;text-align:center;background:#faf8f4;gap:4px}
+.add-photo b{font-size:26px;font-weight:400;line-height:1}
+.editor{display:grid;gap:14px}
+@media(min-width:720px){.editor{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.preview{width:100%;display:block;border-radius:10px;background:#ddd}
+.sl{display:grid;grid-template-columns:86px 1fr 34px;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.sl output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{flex:1;border:0;background:none;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
+.field-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.field-head label{margin-bottom:4px}
+.count{font-size:12px;color:var(--muted)}
+.marginbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.marginbox div{background:#faf8f4;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.marginbox b{display:block;font-size:17px}
+.marginbox span{font-size:11px;color:var(--muted)}
+.pos{color:var(--ok)}.neg{color:var(--danger)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#ece8e0;white-space:nowrap}
+.st-enligne{background:var(--accent-soft);color:#1f5a4c}.st-vendu{background:#f3e3cf;color:#8a4b12}.st-expedie{background:#e2e6f3;color:#2c3e7a}
+.relance{background:#fbe1dc;color:#9a2f20}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.item{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.item img,.item .noimg{width:58px;height:77px;object-fit:cover;border-radius:8px;background:#e9e5dd}
+.item .t{font-weight:600;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .m{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.item .p{text-align:right;font-size:14px;font-weight:600}
+.item .p small{display:block;font-weight:400;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:720px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet-head h2{margin:0}
+.x{border:0;background:#fff;border:1px solid var(--line);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d1c1a;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.progress{height:6px;background:#e6e1d8;border-radius:3px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.msg{border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px;margin-bottom:8px}
+.msg .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.msg .h b{font-size:14px}
+.msg p{margin:6px 0 0;font-size:14px;white-space:pre-wrap;color:#3a3833}
+.bgset{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.bgset:first-of-type{border-top:0;padding-top:0}
+.bgset canvas{width:120px;border-radius:8px;background:#ddd;display:block}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+.photos-strip{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px}
+.photos-strip img{height:110px;border-radius:8px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><h1>Studio Revente</h1><small id="saveState">Données sur cet appareil</small></div></header>
+
+<main>
+<!-- ============ STUDIO ============ -->
+<section class="tab on" id="tab-studio">
+  <div class="card">
+    <h2><span class="step">1</span>Photos</h2>
+    <label for="catSel">Type d'article (choisit le fond)</label>
+    <div class="seg" id="catSeg"></div>
+    <div class="thumbs" id="thumbs" style="margin-top:12px"></div>
+    <input type="file" id="fileIn" accept="image/*" multiple class="sr">
+    <div class="btns">
+      <button class="btn" id="cutAll" disabled>✂️ Détourer toutes les photos</button>
+      <button class="btn" id="autoAll" disabled>✨ Retouche auto sur toutes</button>
+    </div>
+    <div id="libStatus" class="muted" style="margin-top:8px"></div>
+    <div class="progress" id="libProg" hidden><i></i></div>
+  </div>
+
+  <div class="card" id="editorCard" hidden>
+    <h2>Retouche de la photo</h2>
+    <div class="editor">
+      <div><canvas class="preview" id="preview"></canvas></div>
+      <div>
+        <div class="seg" id="modeSeg">
+          <button data-m="orig" class="on">Photo d'origine</button>
+          <button data-m="bg" id="modeBgBtn" disabled>Sur mon fond</button>
+        </div>
+        <div class="btns">
+          <button class="btn small" id="edAuto">✨ Auto</button>
+          <button class="btn small" id="edCut">✂️ Détourer</button>
+          <button class="btn small" id="edReset">↺ Réinitialiser</button>
+          <button class="btn small" id="edFirst">⭐ Mettre en 1re</button>
+          <button class="btn small danger" id="edDel">Supprimer</button>
+        </div>
+        <h3>Réglages</h3>
+        <div id="sliders"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span>Fiche article</h2>
+    <div class="row">
+      <div><label for="f_type">Article</label><input id="f_type" list="typeList" placeholder="ex : Veste, Baskets…"><datalist id="typeList"></datalist></div>
+      <div><label for="f_brand">Marque</label><input id="f_brand" placeholder="ou « Sans marque »"></div>
+    </div>
+    <div class="row">
+      <div><label for="f_size">Taille</label><input id="f_size" list="sizeList" placeholder="ex : M, 38, Unique"><datalist id="sizeList"></datalist></div>
+      <div><label for="f_cond">État</label><select id="f_cond"></select></div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="field-head"><label for="f_color">Couleur</label><button class="btn small" id="detectColor" type="button" style="margin-bottom:4px">🎨 Détecter</button></div>
+        <input id="f_color" placeholder="détectée depuis la 1re photo">
+      </div>
+      <div><label for="f_mat">Matière</label><input id="f_mat" list="matList" placeholder="ex : Coton, Daim…"><datalist id="matList"></datalist></div>
+    </div>
+    <div class="row">
+      <div><label for="f_style">Style / coupe</label><input id="f_style" list="styleList" placeholder="ex : Oversize, chic…"><datalist id="styleList"></datalist></div>
+      <div><label for="f_meas">Mesures (optionnel)</label><input id="f_meas" placeholder="ex : aisselle-aisselle 52 cm"></div>
+    </div>
+    <label for="f_def">Défauts à signaler (laisser vide si aucun)</label>
+    <input id="f_def" placeholder="ex : petite marque sur la manche gauche">
+
+    <label for="f_acc">Compte Vinted</label><select id="f_acc"></select>
+    <h3>Prix &amp; marge</h3>
+    <div class="row3">
+      <div><label for="f_buy">Prix d'achat (€)</label><input id="f_buy" inputmode="decimal" placeholder="0"></div>
+      <div><label for="f_ship">Port fournisseur (€)</label><input id="f_ship" inputmode="decimal" placeholder="0"></div>
+      <div><label for="f_pack">Emballage (€)</label><input id="f_pack" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="row3">
+      <div><label for="f_qty">Quantité</label><input id="f_qty" inputmode="numeric" value="1"></div>
+      <div><label for="f_sup">Fournisseur</label><input id="f_sup" placeholder="optionnel"></div>
+      <div><label for="f_price">Prix de vente (€)</label><input id="f_price" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="btns"><button class="btn small" id="suggestPrice" type="button">💡 Prix conseillé</button></div>
+    <div class="marginbox" id="marginBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span>Annonce</h2>
+    <div class="field-head"><label for="o_title">Titre</label><span class="count" id="titleCount"></span></div>
+    <input id="o_title">
+    <div class="btns" style="margin-top:6px"><button class="btn small" data-copy="o_title">Copier le titre</button></div>
+    <label for="o_desc">Description</label>
+    <textarea id="o_desc"></textarea>
+    <div class="btns" style="margin-top:6px"><button class="btn small" data-copy="o_desc">Copier la description</button></div>
+    <div class="btns">
+      <button class="btn" id="regen">🔄 Autre version</button>
+    </div>
+    <p class="muted" id="autoNote">Le texte se met à jour tout seul quand tu remplis la fiche. Dès que tu le modifies à la main, il ne bouge plus (bouton « Autre version » pour régénérer).</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">4</span>Terminer</h2>
+    <div class="btns">
+      <button class="btn" id="exportPhotos" disabled>📤 Enregistrer / partager les photos</button>
+    </div>
+    <label for="saveStatus">Ajouter au stock comme</label>
+    <div class="row">
+      <select id="saveStatus"><option value="stock">En stock (pas encore en ligne)</option><option value="enligne">En ligne sur Vinted</option></select>
+      <button class="btn primary" id="saveItem">💾 Ajouter au stock</button>
+    </div>
+    <div class="btns"><button class="btn danger small" id="resetStudio">Nouvel article (tout vider)</button></div>
+  </div>
+</section>
+
+<!-- ============ STOCK ============ -->
+<section class="tab" id="tab-stock">
+  <div class="chips" id="stockChips"></div>
+  <input id="stockSearch" placeholder="🔍 Rechercher (titre, marque, fournisseur…)" style="margin-bottom:10px">
+  <div id="stockList"></div>
+</section>
+
+<!-- ============ MESSAGES ============ -->
+<section class="tab" id="tab-messages">
+  <div class="card">
+    <h2>Réponses toutes prêtes</h2>
+    <p class="muted" style="margin-top:0">Appuie sur « Copier » puis colle dans la messagerie Vinted. Tu peux tout modifier.</p>
+    <div id="msgList"></div>
+    <div class="btns"><button class="btn" id="addMsg">＋ Nouveau message</button></div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="tab" id="tab-stats">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>Ventes automatiques</h2><p class="muted" style="margin-top:0" id="importInfo">Récupère les ventes détectées dans tes e-mails Vinted (voir Réglages).</p><div class="btns"><button class="btn primary" id="importBtn">📩 Importer les ventes</button></div></div>
+  <div class="card"><h2>Par mois</h2><div id="monthTable"></div></div>
+  <div class="card" id="accCard" hidden><h2>Par compte</h2><div id="accTable"></div></div>
+  <div class="card"><h2>À relancer</h2><div id="relanceList"></div></div>
+  <div class="card">
+    <h2>Compta &amp; sauvegarde</h2>
+    <p class="muted" style="margin-top:0">Livre des recettes et registre des achats au format tableur (Excel, Numbers, Google Sheets), pour ta déclaration URSSAF.</p>
+    <div class="row">
+      <div><label for="expYear">Année</label><select id="expYear"></select></div>
+      <div></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="expRecettes">📄 Livre des recettes</button>
+      <button class="btn" id="expAchats">📄 Registre des achats</button>
+    </div>
+    <h3>Sauvegarde</h3>
+    <p class="muted" style="margin-top:0">Tes données restent dans ce navigateur, sur cet appareil. Fais une sauvegarde régulièrement. Pour passer du téléphone au Mac : « Sauvegarder » sur l'un, « Restaurer » sur l'autre.</p>
+    <div class="btns">
+      <button class="btn" id="backup">⬇️ Sauvegarder tout</button>
+      <label class="btn" style="margin:0;color:var(--ink);font-size:15px">⬆️ Restaurer<input type="file" id="restoreIn" accept=".json,application/json" class="sr"></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REGLAGES ============ -->
+<section class="tab" id="tab-reglages">
+  <div class="card">
+    <h2>Mes fonds</h2>
+    <p class="muted" style="margin-top:0">Prends en photo ton fond <b>vide</b> (tapis, sol, drap…) pour chaque type d'article. Les articles détourés seront posés dessus, toujours au même endroit. Sans photo, la couleur unie est utilisée.</p>
+    <div id="bgSettings"></div>
+  </div>
+  <div class="card">
+    <h2>Photos</h2>
+    <label for="s_ratio">Format des photos</label>
+    <select id="s_ratio"><option value="3:4">Portrait 3:4 (conseillé)</option><option value="4:5">Portrait 4:5</option><option value="1:1">Carré 1:1</option></select>
+    <label for="s_model">Qualité du détourage</label>
+    <select id="s_model"><option value="isnet_quint8">Rapide – ~40 Mo (conseillé sur téléphone)</option><option value="isnet_fp16">Précis – ~80 Mo</option></select>
+    <p class="muted">Le détourage utilise une IA gratuite qui tourne sur ton appareil. Elle est téléchargée une seule fois, au premier usage (internet nécessaire ce jour-là).</p>
+  </div>
+  <div class="card">
+    <h2>Annonces</h2>
+    <label for="s_envoi">Phrase d'envoi</label><input id="s_envoi">
+    <label for="s_sign">Signature (fin de description)</label><input id="s_sign" placeholder="ex : Pense à regarder mes autres articles 💛">
+    <label for="s_tags">Mots-clés en fin de description</label>
+    <select id="s_tags"><option value="1">Oui (#veste #beige …)</option><option value="0">Non</option></select>
+  </div>
+  <div class="card">
+    <h2>Business</h2>
+    <div class="row">
+      <div><label for="s_coef">Coef. prix conseillé (× coût)</label><input id="s_coef" inputmode="decimal"></div>
+      <div><label for="s_relance">Relancer après (jours en ligne)</label><input id="s_relance" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label for="s_comm">Commission plateforme (%)</label><input id="s_comm" inputmode="decimal"></div>
+      <div><label for="s_urssaf">Cotisations URSSAF (%)</label><input id="s_urssaf" inputmode="decimal"></div>
+    </div>
+    <p class="muted">Achat-revente en micro-entreprise : environ 12,3 % du chiffre d'affaires (taux à vérifier sur autoentrepreneur.urssaf.fr). Mets 0 si tu n'es pas encore déclaré(e).</p>
+  </div>
+  <div class="card">
+    <h2>Comptes &amp; ventes automatiques</h2>
+    <label for="s_accounts">Mes comptes Vinted (séparés par des virgules)</label>
+    <input id="s_accounts" placeholder="ex : Principal, Compte 2">
+    <label for="s_sales">Liens des scripts de ventes (un par ligne)</label>
+    <textarea id="s_sales" style="min-height:80px" placeholder="https://script.google.com/macros/s/…/exec?cle=…"></textarea>
+    <p class="muted">Colle ici le lien obtenu en installant le script Google sur la boîte mail du compte (voir le guide). Les ventes s'importent à chaque ouverture de l'appli.</p>
+  </div>
+  <div class="card">
+    <h2>Installer l'appli</h2>
+    <p class="muted" style="margin-top:0">
+      <b>Android (Chrome)</b> : menu ⋮ → « Ajouter à l'écran d'accueil ».<br>
+      <b>iPhone (Safari)</b> : bouton Partager → « Sur l'écran d'accueil ».<br>
+      <b>Mac (Chrome)</b> : icône d'installation dans la barre d'adresse. Sur Safari : Fichier → « Ajouter au Dock ».</p>
+    <p class="muted">Détourage : bibliothèque libre @imgly/background-removal (licence AGPL). Aucune photo n'est envoyée sur un serveur.</p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs"><div class="in">
+  <button data-tab="studio" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Studio</button>
+  <button data-tab="stock"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Stock</button>
+  <button data-tab="messages"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messages</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Chiffres</button>
+  <button data-tab="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Réglages</button>
+</div></nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* =====================================================================
+   Studio Revente — application 100 % locale (aucun serveur, aucun compte)
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.').replace(/\s/g,''));return isNaN(n)?0:n};
+const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const today=()=>new Date().toISOString().slice(0,10);
+const daysSince=d=>d?Math.max(0,Math.floor((Date.now()-new Date(d).getTime())/86400000)):0;
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch{
+    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+  toast('Copié ✓')
+}
+
+/* ---------------- Base de données locale (IndexedDB) ---------------- */
+let dbp;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('studio-revente',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
+async function idb(store,mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const req=fn(t.objectStore(store));t.oncomplete=()=>res(req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const kvGet=k=>idb('kv','readonly',s=>s.get(k));
+const kvSet=(k,v)=>idb('kv','readwrite',s=>s.put(v,k));
+const kvDel=k=>idb('kv','readwrite',s=>s.delete(k));
+const itemsAll=()=>idb('items','readonly',s=>s.getAll());
+const itemPut=it=>idb('items','readwrite',s=>s.put(it));
+const itemDel=id=>idb('items','readwrite',s=>s.delete(id));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------------- Données de référence ---------------- */
+const CATS={
+  vetement:{label:'Vêtement',bg:'Vêtements posés au sol',types:['Veste','Manteau','Doudoune','Blazer','Pull','Gilet','Sweat','Hoodie','T-shirt','Top','Chemise','Blouse','Robe','Jupe','Jean','Pantalon','Short','Combinaison','Ensemble','Legging','Body','Jogging']},
+  chaussures:{label:'Chaussures',bg:'Chaussures',types:['Baskets','Baskets compensées','Bottes','Bottines','Escarpins','Sandales','Mules','Mocassins','Ballerines','Derbies','Chaussures à talons','Claquettes']},
+  sac:{label:'Sac',bg:'Sacs',types:['Sac à main','Sac bandoulière','Sac cabas','Sac porté épaule','Pochette','Sac à dos','Mini sac','Portefeuille']},
+  accessoire:{label:'Accessoire',bg:'Accessoires',types:['Ceinture','Écharpe','Foulard','Bonnet','Casquette','Chapeau','Gants','Lunettes de soleil','Collier','Bracelet','Boucles d\'oreilles','Montre']}
+};
+const SIZES={vetement:['XXS','XS','S','M','L','XL','XXL','34','36','38','40','42','44','Taille unique'],chaussures:['35','36','37','38','39','40','41','42','43','44','45'],sac:['Taille unique'],accessoire:['Taille unique']};
+const MATS=['Coton','Laine','Cachemire','Lin','Soie','Polyester','Viscose','Jean','Daim','Suédine','Cuir','Simili cuir','Fausse fourrure','Velours','Satin','Maille','Nylon','Toile'];
+const STYLES=['Oversize','Cintré','Ajusté','Ample','Court','Long','Chic','Casual','Streetwear','Vintage','Y2K','Bohème','Minimaliste','Sport','Élégant','Cosy'];
+const ETATS={
+  'Neuf avec étiquette':'Article neuf, jamais porté, avec son étiquette.',
+  'Neuf sans étiquette':'Article neuf, jamais porté, sans étiquette.',
+  'Très bon état':'Article en très bon état, très peu porté, aucun défaut visible.',
+  'Bon état':'Article en bon état, quelques légères traces d\'usure (voir photos).',
+  'Satisfaisant':'Article en état correct, avec des signes d\'usure visibles (voir photos).'
+};
+const STATUS={stock:'En stock',enligne:'En ligne',vendu:'Vendu',expedie:'Expédié'};
+const SOLD=s=>s==='vendu'||s==='expedie';
+const DEFAULT_MSGS=[
+  {t:'Toujours disponible',m:'Oui, l\'article est toujours disponible ! 😊 N\'hésite pas si tu as une question.'},
+  {t:'Merci pour l\'achat',m:'Merci beaucoup pour ton achat ! 😊 Je prépare ton colis avec soin, il part sous 24/48h.'},
+  {t:'Colis envoyé',m:'Ton colis est parti ! 📦 Tu peux suivre l\'envoi directement dans l\'application. Bonne réception !'},
+  {t:'Contre-offre',m:'Merci pour ton offre ! Je ne peux pas descendre aussi bas, mais je peux te le faire à … €. Ça te va ?'},
+  {t:'Offre sur un lot',m:'Si tu prends plusieurs articles, je te fais une réduction sur le lot 😉 Ajoute-les à un lot et je t\'envoie une offre.'},
+  {t:'Mesures',m:'Bien sûr ! Voici les mesures prises à plat :\n- Longueur : … cm\n- Aisselle à aisselle : … cm\nN\'hésite pas si tu as d\'autres questions.'},
+  {t:'Petit retard',m:'Désolé(e) pour le petit retard ! Ton colis part demain au plus tard. Merci pour ta patience 🙏'},
+  {t:'Après réception',m:'Super que tout soit bien arrivé ! Si tu es satisfait(e), une petite évaluation m\'aiderait beaucoup 😊 Merci !'}
+];
+const DEFAULT_SETTINGS={ratio:'3:4',model:'isnet_quint8',coef:2.5,commission:0,urssaf:12.3,relanceDays:14,signature:'',hashtags:true,
+  envoi:'📦 Envoi rapide et soigné sous 24/48h.',
+  zones:{vetement:{w:.8,h:.76,cy:.53,shadow:.28,color:'#f1ede6'},chaussures:{w:.74,h:.56,cy:.56,shadow:.32,color:'#f1ede6'},sac:{w:.64,h:.62,cy:.54,shadow:.3,color:'#f1ede6'},accessoire:{w:.56,h:.56,cy:.5,shadow:.25,color:'#f1ede6'}}};
+DEFAULT_SETTINGS.accounts='Principal';DEFAULT_SETTINGS.salesUrls='';
+let S=structuredClone(DEFAULT_SETTINGS);
+const bgCanvas={}; // fonds perso chargés
+const saveSettings=()=>kvSet('settings',S);
+
+/* ---------------- Outils image ---------------- */
+async function blobToCanvas(blob,maxDim=1800){
+  const url=URL.createObjectURL(blob);
+  try{const img=new Image();img.src=url;await img.decode();
+    const w0=img.naturalWidth,h0=img.naturalHeight,s=Math.min(1,maxDim/Math.max(w0,h0));
+    const c=document.createElement('canvas');c.width=Math.round(w0*s);c.height=Math.round(h0*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+  finally{URL.revokeObjectURL(url)}
+}
+const canvasToBlob=(c,type='image/jpeg',q=.9)=>new Promise(r=>c.toBlob(r,type,q));
+function outSize(){return {'3:4':[1200,1600],'4:5':[1200,1500],'1:1':[1200,1200]}[S.ratio]||[1200,1600]}
+const defAdj=()=>({lo:0,hi:255,bright:0,contrast:0,sat:0,warm:0,zoom:1,offX:0,offY:0,rot:0});
+
+function adjustImageData(id,a){
+  if(a.lo===0&&a.hi===255&&!a.bright&&!a.contrast&&!a.sat&&!a.warm)return;
+  const lut=new Uint8ClampedArray(256),k=255/Math.max(20,a.hi-a.lo),cf=1+a.contrast/100,b=a.bright*1.8;
+  for(let v=0;v<256;v++)lut[v]=((v-a.lo)*k-128)*cf+128+b;
+  const s=1+a.sat/100,w=a.warm*.7,p=id.data;
+  for(let i=0;i<p.length;i+=4){
+    if(p[i+3]===0)continue;
+    let r=lut[p[i]],g=lut[p[i+1]],bl=lut[p[i+2]];
+    if(s!==1){const y=.299*r+.587*g+.114*bl;r=y+(r-y)*s;g=y+(g-y)*s;bl=y+(bl-y)*s}
+    p[i]=r+w;p[i+1]=g;p[i+2]=bl-w;
+  }
+}
+function drawBackground(ctx,W,H,cat){
+  const bg=bgCanvas[cat];
+  if(bg){const s=Math.max(W/bg.width,H/bg.height),dw=bg.width*s,dh=bg.height*s;ctx.drawImage(bg,(W-dw)/2,(H-dh)/2,dw,dh)}
+  else{ctx.fillStyle=S.zones[cat].color;ctx.fillRect(0,0,W,H)}
+}
+function renderPhoto(ph,W,H,cat){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d'),a=ph.adj;
+  if(ph.useBg&&ph.cut){
+    drawBackground(ctx,W,H,cat);
+    const z=S.zones[cat],bb=ph.bbox;
+    const sc=Math.min(z.w*W/bb.w,z.h*H/bb.h)*a.zoom,dw=Math.max(1,Math.round(bb.w*sc)),dh=Math.max(1,Math.round(bb.h*sc));
+    const o=document.createElement('canvas');o.width=dw;o.height=dh;const oc=o.getContext('2d');
+    oc.imageSmoothingQuality='high';oc.drawImage(ph.cut,bb.x,bb.y,bb.w,bb.h,0,0,dw,dh);
+    const id=oc.getImageData(0,0,dw,dh);adjustImageData(id,a);oc.putImageData(id,0,0);
+    ctx.save();ctx.translate(W/2+a.offX*W,z.cy*H+a.offY*H);ctx.rotate(a.rot*Math.PI/180);
+    ctx.shadowColor=`rgba(0,0,0,${z.shadow})`;ctx.shadowBlur=Math.round(W*.035);ctx.shadowOffsetY=Math.round(W*.014);
+    ctx.drawImage(o,-dw/2,-dh/2);ctx.restore();
+  }else{
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    const b=ph.base,sc=Math.max(W/b.width,H/b.height)*a.zoom;
+    ctx.save();ctx.translate(W/2+a.offX*W,H/2+a.offY*H);ctx.rotate(a.rot*Math.PI/180);
+    ctx.imageSmoothingQuality='high';ctx.drawImage(b,-b.width*sc/2,-b.height*sc/2,b.width*sc,b.height*sc);ctx.restore();
+    const id=ctx.getImageData(0,0,W,H);adjustImageData(id,a);ctx.putImageData(id,0,0);
+  }
+  return c;
+}
+function alphaBBox(c){
+  const ctx=c.getContext('2d'),{width:w,height:h}=c,p=ctx.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return x1<0?{x:0,y:0,w,h}:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+/* échantillon de pixels de l'article (détouré si possible, sinon centre de la photo) */
+function samplePixels(ph,maxSide=260){
+  const src=ph.cut||ph.base,bb=ph.cut?ph.bbox:{x:src.width*.22,y:src.height*.22,w:src.width*.56,h:src.height*.56};
+  const s=Math.min(1,maxSide/Math.max(bb.w,bb.h)),w=Math.max(1,Math.round(bb.w*s)),h=Math.max(1,Math.round(bb.h*s));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(src,bb.x,bb.y,bb.w,bb.h,0,0,w,h);
+  const p=ctx.getImageData(0,0,w,h).data,out=[];
+  for(let i=0;i<p.length;i+=4)if(p[i+3]>200)out.push([p[i],p[i+1],p[i+2]]);
+  return out;
+}
+function autoAdjust(ph){
+  const px=samplePixels(ph);if(!px.length)return;
+  const lum=px.map(([r,g,b])=>.299*r+.587*g+.114*b).sort((a,b)=>a-b),q=f=>lum[Math.floor(f*(lum.length-1))];
+  const lo=Math.min(55,Math.max(0,Math.round(q(.01)))),hi=Math.max(175,Math.min(255,Math.round(q(.99))));
+  const mean=lum.reduce((a,b)=>a+b,0)/lum.length,stretched=(mean-lo)*255/(hi-lo);
+  const a=ph.adj;a.lo=lo;a.hi=hi;a.bright=Math.round(clamp((122-stretched)/3,-6,14));a.contrast=5;a.sat=8;
+  if(!ph.useBg){let r=0,b=0;for(const p of px){r+=p[0];b+=p[2]}a.warm=Math.round(clamp((b-r)/px.length/4,-8,8))}else a.warm=0;
+}
+
+/* ---------------- Détection de couleur ---------------- */
+const COLORS=[['Noir',[22,22,24]],['Noir',[42,40,42]],['Gris anthracite',[70,70,74]],['Gris',[135,135,138]],['Gris clair',[190,190,192]],['Blanc',[246,246,243]],['Crème',[236,226,204]],['Beige',[214,196,164]],['Beige',[196,178,148]],['Taupe',[150,132,115]],['Camel',[190,146,96]],['Marron',[125,84,52]],['Marron',[95,64,42]],['Marron foncé',[60,40,30]],['Kaki',[112,110,62]],['Kaki',[92,98,56]],['Vert',[60,140,72]],['Vert foncé',[32,80,48]],['Vert sauge',[150,170,140]],['Bleu marine',[30,40,76]],['Bleu',[52,100,180]],['Bleu clair',[150,186,226]],['Turquoise',[60,180,180]],['Rouge',[192,36,40]],['Bordeaux',[110,26,42]],['Rose',[234,150,176]],['Rose pâle',[242,208,212]],['Fuchsia',[210,40,130]],['Violet',[118,60,150]],['Lilas',[190,166,216]],['Jaune',[236,206,52]],['Moutarde',[200,160,42]],['Orange',[236,130,40]],['Corail',[240,122,100]]];
+function colorDist([r1,g1,b1],[r2,g2,b2]){const rm=(r1+r2)/2,dr=r1-r2,dg=g1-g2,db=b1-b2;return (2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db}
+function detectColors(ph){
+  const px=samplePixels(ph,160);if(!px.length)return '';
+  const cnt={};for(const p of px){let best=null,bd=1e12;for(const [n,c] of COLORS){const d=colorDist(p,c);if(d<bd){bd=d;best=n}}cnt[best]=(cnt[best]||0)+1}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  if(top.length>1&&top[1][1]/px.length>.28&&top[0][0].split(' ')[0]!==top[1][0].split(' ')[0])return `${top[0][0]} et ${top[1][0].toLowerCase()}`;
+  return top[0][0];
+}
+
+/* ---------------- Détourage (IA locale gratuite) ---------------- */
+let bgLibP=null;
+function loadBgLib(){
+  if(!bgLibP)bgLibP=(async()=>{
+    const urls=['https://esm.sh/@imgly/background-removal@1.7.0','https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'];let err;
+    for(const u of urls){try{const m=await import(u);return m.removeBackground||m.default}catch(e){err=e}}
+    bgLibP=null;throw err;
+  })();
+  return bgLibP;
+}
+let libTotals={};
+function libProgress(key,cur,total){
+  if(!total)return;libTotals[key]=[cur,total];
+  let c=0,t=0;for(const [a,b] of Object.values(libTotals)){c+=a;t+=b}
+  const pct=Math.round(c/t*100);$('#libProg').hidden=pct>=100;$('#libProg i').style.width=pct+'%';
+  $('#libStatus').textContent=pct<100?`Téléchargement de l'IA de détourage… ${pct} % (une seule fois)`:'';
+}
+async function cutPhoto(ph){
+  if(ph.busy)return;ph.busy=true;renderThumbs();
+  try{
+    $('#libStatus').textContent='Préparation du détourage…';
+    const removeBackground=await loadBgLib();
+    const input=await canvasToBlob(ph.base,'image/png');
+    const out=await removeBackground(input,{model:S.model,output:{format:'image/png'},progress:libProgress});
+    ph.cut=await blobToCanvas(out,4000);ph.bbox=alphaBBox(ph.cut);ph.useBg=true;
+    ph.adj=defAdj();autoAdjust(ph);
+    $('#libStatus').textContent='';
+  }catch(e){console.error(e);$('#libStatus').textContent='';toast('Détourage impossible : vérifie ta connexion (1re utilisation) puis réessaie.')}
+  finally{ph.busy=false;$('#libProg').hidden=true;await refreshPhoto(ph)}
+}
+
+/* ---------------- STUDIO : état ---------------- */
+const studio={cat:'vetement',photos:[],sel:null,genSeed:0,manualTitle:false,manualDesc:false};
+function curPhoto(){return studio.photos.find(p=>p.id===studio.sel)}
+async function refreshPhoto(ph){
+  const c=renderPhoto(ph,240,Math.round(240*outSize()[1]/outSize()[0]),studio.cat);
+  ph.thumbUrl&&URL.revokeObjectURL(ph.thumbUrl);ph.thumbUrl=URL.createObjectURL(await canvasToBlob(c,'image/jpeg',.8));
+  renderThumbs();if(ph.id===studio.sel)renderEditor();
+}
+function renderCatSeg(){
+  $('#catSeg').innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===studio.cat?'on':''}">${v.label}</button>`).join('');
+  $('#typeList').innerHTML=CATS[studio.cat].types.map(t=>`<option value="${esc(t)}">`).join('');
+  $('#sizeList').innerHTML=SIZES[studio.cat].map(t=>`<option value="${esc(t)}">`).join('');
+}
+$('#catSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;studio.cat=b.dataset.c;renderCatSeg();studio.photos.forEach(refreshPhoto);autoGen()});
+function renderThumbs(){
+  const html=studio.photos.map((p,i)=>`<button class="thumb ${p.id===studio.sel?'sel':''}" data-id="${p.id}" aria-label="Photo ${i+1}">
+    ${p.thumbUrl?`<img src="${p.thumbUrl}" alt="">`:''}${i===0?'<span class="tag">Couverture</span>':''}${p.useBg?'<span class="tag" style="left:auto;right:4px">Fond</span>':''}
+    ${p.busy?'<span class="spin">✂️ Détourage…</span>':''}</button>`).join('');
+  $('#thumbs').innerHTML=html+`<label class="add-photo" for="fileIn"><b>＋</b>Ajouter<br>des photos</label>`;
+  const has=studio.photos.length>0;$('#cutAll').disabled=!has;$('#autoAll').disabled=!has;$('#exportPhotos').disabled=!has;
+  $('#editorCard').hidden=!curPhoto();
+}
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('.thumb');if(!b)return;studio.sel=b.dataset.id;renderThumbs();renderEditor();$('#editorCard').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#fileIn').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    try{const ph={id:uid(),base:await blobToCanvas(f),cut:null,bbox:null,adj:defAdj(),useBg:false};autoAdjust(ph);studio.photos.push(ph);if(!studio.sel)studio.sel=ph.id;await refreshPhoto(ph)}
+    catch(err){console.error(err);toast('Photo illisible : '+f.name)}
+  }
+  if(studio.photos.length&&!$('#f_color').value)$('#f_color').value=detectColors(studio.photos[0]);
+  renderEditor();autoGen();
+});
+$('#cutAll').addEventListener('click',async()=>{for(const p of studio.photos)if(!p.cut)await cutPhoto(p);studio.photos.forEach(p=>{if(p.cut){p.useBg=true}});studio.photos.forEach(refreshPhoto);if(studio.photos[0])$('#f_color').value=detectColors(studio.photos[0]);autoGen()});
+$('#autoAll').addEventListener('click',()=>{studio.photos.forEach(p=>{autoAdjust(p);refreshPhoto(p)});toast('Retouche auto appliquée')});
+
+/* ---------------- STUDIO : éditeur ---------------- */
+const SLIDERS=[['bright','Luminosité',-40,40,1],['contrast','Contraste',-40,40,1],['sat','Saturation',-50,50,1],['warm','Chaleur',-30,30,1],['zoom','Zoom',.5,2,.01],['offX','Gauche/droite',-.4,.4,.005],['offY','Haut/bas',-.4,.4,.005],['rot','Rotation',-20,20,.5]];
+$('#sliders').innerHTML=SLIDERS.map(([k,l,mn,mx,st])=>`<div class="sl"><span>${l}</span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}"><output data-o="${k}"></output></div>`).join('');
+let raf=0;
+function drawPreview(){const ph=curPhoto();if(!ph)return;const [W,H]=outSize(),pw=600,c=renderPhoto(ph,pw,Math.round(pw*H/W),studio.cat),pv=$('#preview');pv.width=c.width;pv.height=c.height;pv.getContext('2d').drawImage(c,0,0)}
+function renderEditor(){
+  const ph=curPhoto();$('#editorCard').hidden=!ph;if(!ph)return;
+  for(const [k] of SLIDERS){const r=$(`[data-k="${k}"]`);r.value=ph.adj[k];$(`[data-o="${k}"]`).textContent=fmtSl(k,ph.adj[k])}
+  $('#modeBgBtn').disabled=!ph.cut;
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='bg')===!!(ph.useBg&&ph.cut)));
+  $('#edCut').textContent=ph.cut?'✂️ Refaire le détourage':'✂️ Détourer';$('#edCut').disabled=!!ph.busy;
+  drawPreview();
+}
+const fmtSl=(k,v)=>k==='zoom'?(+v).toFixed(2):(k==='offX'||k==='offY')?Math.round(v*100):Math.round(v);
+$('#sliders').addEventListener('input',e=>{const r=e.target.closest('input');const ph=curPhoto();if(!r||!ph)return;ph.adj[r.dataset.k]=+r.value;$(`[data-o="${r.dataset.k}"]`).textContent=fmtSl(r.dataset.k,+r.value);cancelAnimationFrame(raf);raf=requestAnimationFrame(drawPreview)});
+$('#sliders').addEventListener('change',()=>{const ph=curPhoto();ph&&refreshPhoto(ph)});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');const ph=curPhoto();if(!b||!ph||b.disabled)return;ph.useBg=b.dataset.m==='bg';ph.adj.zoom=1;ph.adj.offX=0;ph.adj.offY=0;ph.adj.rot=0;autoAdjust(ph);refreshPhoto(ph)});
+$('#edAuto').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;autoAdjust(ph);refreshPhoto(ph)});
+$('#edCut').addEventListener('click',()=>{const ph=curPhoto();if(ph){ph.cut=null;cutPhoto(ph).then(()=>{if(studio.photos[0]===ph)$('#f_color').value=detectColors(ph);autoGen()})}});
+$('#edReset').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;ph.adj=defAdj();refreshPhoto(ph)});
+$('#edFirst').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;studio.photos=[ph,...studio.photos.filter(p=>p!==ph)];renderThumbs();toast('Photo de couverture ✓')});
+$('#edDel').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;studio.photos=studio.photos.filter(p=>p!==ph);ph.thumbUrl&&URL.revokeObjectURL(ph.thumbUrl);studio.sel=studio.photos[0]?.id||null;renderThumbs();renderEditor()});
+
+/* ---------------- STUDIO : fiche + marge ---------------- */
+const F=id=>$('#f_'+id);
+$('#f_cond').innerHTML=Object.keys(ETATS).map(k=>`<option>${k}</option>`).join('');$('#f_cond').value='Très bon état';
+$('#matList').innerHTML=MATS.map(t=>`<option value="${t}">`).join('');
+$('#styleList').innerHTML=STYLES.map(t=>`<option value="${t}">`).join('');
+function costOf(o){return num(o.buyPrice)+num(o.shipIn)+num(o.packaging)+num(o.otherCosts)}
+function profitOf(o,rev){rev=rev??num(o.price);return rev-costOf(o)-rev*num(S.commission)/100-rev*num(S.urssaf)/100}
+function formItem(){return{category:studio.cat,type:F('type').value.trim(),brand:F('brand').value.trim(),size:F('size').value.trim(),condition:F('cond').value,color:F('color').value.trim(),material:F('mat').value.trim(),style:F('style').value.trim(),measures:F('meas').value.trim(),defects:F('def').value.trim(),buyPrice:num(F('buy').value),shipIn:num(F('ship').value),packaging:num(F('pack').value),qty:Math.max(1,Math.round(num(F('qty').value))||1),supplier:F('sup').value.trim(),price:num(F('price').value),account:F('acc').value||'Principal'}}
+function renderMargin(){
+  const o=formItem(),c=costOf(o),p=profitOf(o),m=o.price?p/o.price*100:0;
+  $('#marginBox').innerHTML=`<div><b>${eur(c)}</b><span>Coût total</span></div><div><b class="${p>=0?'pos':'neg'}">${eur(p)}</b><span>Bénéfice net</span></div><div><b>${o.price?Math.round(m)+' %':'–'}</b><span>Marge</span></div>`;
+}
+function roundPrice(p){return p<10?Math.ceil(p):Math.ceil(p/5)*5}
+$('#suggestPrice').addEventListener('click',()=>{const c=costOf(formItem());if(!c){toast('Renseigne d\'abord le prix d\'achat');return}F('price').value=roundPrice(c*num(S.coef));renderMargin();autoGen()});
+
+/* ---------------- Générateur d'annonces ---------------- */
+function slugTag(s){return '#'+s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'')}
+function buildListing(o,seed=0){
+  const type=o.type||CATS[o.category].label, brand=o.brand&&!/^sans marque$/i.test(o.brand)?o.brand:'';
+  const color=o.color?o.color.toLowerCase():'', mat=o.material?o.material.toLowerCase():'', style=o.style?o.style.toLowerCase():'';
+  const sizeT=o.size?(/unique/i.test(o.size)?'':(o.category==='chaussures'?` ${o.size}`:` T.${o.size}`)):'';
+  const titles=[
+    [type,brand,color,mat].filter(Boolean).join(' ')+sizeT,
+    [type,style,color,brand].filter(Boolean).join(' ')+sizeT,
+    [brand,type,mat,color].filter(Boolean).join(' ')+sizeT
+  ];
+  const title=cap(titles[seed%3].replace(/\s+/g,' ').trim());
+  const etat=ETATS[o.condition]||'';
+  const lines={
+    def:o.defects?`⚠️ À noter : ${o.defects}`:'',
+    size:o.size?`📏 Taille : ${o.size}${style?` – coupe ${style}`:''}`:(style?`✂️ Coupe ${style}`:''),
+    meas:o.measures?`📐 Mesures : ${o.measures}`:'',
+    mat:o.material?`🧵 Matière : ${o.material}`:'',
+    color:o.color?`🎨 Couleur : ${o.color}`:'',
+    brand:brand?`🏷️ Marque : ${brand}`:''
+  };
+  const intro=[
+    `✨ ${cap([type,brand,color].filter(Boolean).join(' '))}`,
+    `${cap(type)}${color?' '+color:''}${style?', '+style:''}${brand?' de chez '+brand:''} 🤍`,
+    `${cap(type)}${mat?' en '+mat:''}${color?', coloris '+color:''}${brand?' – '+brand:''} ✨`
+  ][seed%3];
+  let body;
+  if(seed%3===1){
+    body=[intro,'',etat,lines.def,'',[lines.brand,lines.size,lines.meas,lines.mat,lines.color].filter(Boolean).join('\n')];
+  }else if(seed%3===2){
+    body=[intro,'','• '+etat,lines.def&&'• '+lines.def.replace('⚠️ ',''),o.size&&`• Taille ${o.size}`,o.measures&&`• Mesures : ${o.measures}`,o.material&&`• Matière : ${o.material}`,style&&`• Coupe ${style}`];
+  }else{
+    body=[intro,etat,lines.def,'',lines.size,lines.meas,lines.mat];
+  }
+  const tail=['',S.envoi,'💬 Une question ou envie d\'un lot ? Écris-moi !',S.signature];
+  let text=[...body,...tail].filter(l=>l!==undefined&&l!==null&&l!==false).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(S.hashtags){
+    const tags=[type,brand,o.color&&o.color.split(' ')[0],o.material,o.style,CATS[o.category].label].filter(Boolean).map(slugTag).filter((t,i,a)=>t.length>2&&a.indexOf(t)===i).slice(0,8);
+    if(tags.length)text+='\n\n'+tags.join(' ');
+  }
+  return{title,description:text};
+}
+function autoGen(force){
+  renderMargin();
+  const o=formItem(),hasInfo=o.type||o.brand||o.color;
+  if(!hasInfo&&!force)return;
+  const l=buildListing(o,studio.genSeed);
+  if(force||!studio.manualTitle)$('#o_title').value=l.title;
+  if(force||!studio.manualDesc)$('#o_desc').value=l.description;
+  if(force){studio.manualTitle=false;studio.manualDesc=false}
+  updateTitleCount();
+}
+function updateTitleCount(){const n=$('#o_title').value.length;$('#titleCount').textContent=`${n} caractères`}
+$$('#tab-studio .card input, #tab-studio .card select').forEach(el=>{if(el.id.startsWith('f_'))el.addEventListener('input',()=>autoGen())});
+$('#o_title').addEventListener('input',()=>{studio.manualTitle=true;updateTitleCount()});
+$('#o_desc').addEventListener('input',()=>{studio.manualDesc=true});
+$('#regen').addEventListener('click',()=>{studio.genSeed++;autoGen(true)});
+$('#detectColor').addEventListener('click',()=>{if(!studio.photos[0]){toast('Ajoute d\'abord une photo');return}F('color').value=detectColors(studio.photos[0]);autoGen()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyText($('#'+b.dataset.copy).value)});
+
+/* ---------------- Export photos & enregistrement ---------------- */
+function fileBase(t){return (t||'article').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'article'}
+async function finalBlobs(){const [W,H]=outSize();const out=[];for(const p of studio.photos)out.push(await canvasToBlob(renderPhoto(p,W,H,studio.cat),'image/jpeg',.9));return out}
+async function shareBlobs(blobs,name){
+  const files=blobs.map((b,i)=>new File([b],`${fileBase(name)}-${i+1}.jpg`,{type:'image/jpeg'}));
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,350));URL.revokeObjectURL(a.href)}
+  toast(`${files.length} photo(s) téléchargée(s)`);
+}
+$('#exportPhotos').addEventListener('click',async()=>{if(!studio.photos.length)return;toast('Préparation des photos…');await shareBlobs(await finalBlobs(),$('#o_title').value)});
+$('#saveItem').addEventListener('click',async()=>{
+  const o=formItem();
+  if(!studio.photos.length&&!o.type){toast('Ajoute au moins une photo ou un nom d\'article');return}
+  const btn=$('#saveItem');btn.disabled=true;
+  try{
+    const photos=await finalBlobs();let thumb=null;
+    if(studio.photos[0]){const [W,H]=outSize();thumb=await canvasToBlob(renderPhoto(studio.photos[0],180,Math.round(180*H/W),studio.cat),'image/jpeg',.8)}
+    const st=$('#saveStatus').value;
+    const it={...o,id:uid(),createdAt:today(),buyDate:today(),title:$('#o_title').value.trim()||o.type||'Article',description:$('#o_desc').value,status:st,onlineAt:st==='enligne'?today():'',soldAt:'',soldPrice:0,shippedAt:'',notes:'',otherCosts:0,photos,thumb};
+    await itemPut(it);toast('Ajouté au stock ✓');
+    if(confirm('Article enregistré ! Vider le studio pour un nouvel article ?'))resetStudio();
+  }catch(e){console.error(e);toast('Erreur d\'enregistrement')}finally{btn.disabled=false}
+});
+function resetStudio(){
+  studio.photos.forEach(p=>p.thumbUrl&&URL.revokeObjectURL(p.thumbUrl));
+  Object.assign(studio,{photos:[],sel:null,genSeed:0,manualTitle:false,manualDesc:false});
+  $$('#tab-studio input[id^="f_"]').forEach(i=>i.value='');F('qty').value=1;F('cond').value='Très bon état';
+  $('#o_title').value='';$('#o_desc').value='';updateTitleCount();renderThumbs();renderEditor();renderMargin();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#resetStudio').addEventListener('click',()=>{if(confirm('Tout vider et commencer un nouvel article ?'))resetStudio()});
+
+/* ---------------- STOCK ---------------- */
+let stockFilter='tous';
+const isRelance=it=>it.status==='enligne'&&daysSince(it.onlineAt)>=num(S.relanceDays);
+const urls=new Map();
+function blobUrl(key,blob){if(!blob)return '';if(urls.has(key))return urls.get(key);const u=URL.createObjectURL(blob);urls.set(key,u);return u}
+async function renderStock(){
+  const all=(await itemsAll()).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')||b.id.localeCompare(a.id));
+  const counts={tous:all.length,relance:all.filter(isRelance).length};for(const k in STATUS)counts[k]=all.filter(i=>i.status===k).length;
+  const chips=[['tous','Tous'],['stock','En stock'],['enligne','En ligne'],['relance','À relancer'],['vendu','Vendus'],['expedie','Expédiés']];
+  $('#stockChips').innerHTML=chips.map(([k,l])=>`<button class="chip ${stockFilter===k?'on':''}" data-f="${k}">${l} · ${counts[k]||0}</button>`).join('');
+  const q=$('#stockSearch').value.trim().toLowerCase();
+  const list=all.filter(it=>(stockFilter==='tous'||(stockFilter==='relance'?isRelance(it):it.status===stockFilter))&&(!q||[it.title,it.brand,it.supplier,it.type,it.color].join(' ').toLowerCase().includes(q)));
+  $('#stockList').innerHTML=list.length?list.map(it=>{
+    const rev=SOLD(it.status)?num(it.soldPrice)||num(it.price):num(it.price),p=profitOf(it,rev);
+    return `<button class="item" data-id="${it.id}">${it.thumb?`<img src="${blobUrl('t'+it.id,it.thumb)}" alt="">`:'<div class="noimg"></div>'}
+      <div><div class="t">${esc(it.title)}</div><div class="m"><span class="pill st-${it.status}">${STATUS[it.status]}</span>${isRelance(it)?`<span class="pill relance">${daysSince(it.onlineAt)} j en ligne</span>`:''}${it.qty>1?`<span>× ${it.qty}</span>`:''}${it.size?`<span>${esc(it.size)}</span>`:''}${accountsList().length>1&&it.account?`<span>· ${esc(it.account)}</span>`:''}${it.extId&&!it.buyPrice?'<span class="pill relance">coût à compléter</span>':''}</div></div>
+      <div class="p">${eur(rev)}<small class="${p>=0?'pos':'neg'}">${p>=0?'+':''}${eur(p)}</small></div></button>`}).join('')
+    :`<div class="empty">${all.length?'Aucun article ici.':'Ton stock est vide.<br>Crée ton premier article dans l\'onglet Studio.'}</div>`;
+}
+$('#stockChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;stockFilter=b.dataset.f;renderStock()});
+$('#stockSearch').addEventListener('input',renderStock);
+$('#stockList').addEventListener('click',async e=>{const b=e.target.closest('.item');if(!b)return;const it=(await itemsAll()).find(i=>i.id===b.dataset.id);it&&openItem(it)});
+
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('on');document.body.style.overflow='hidden'}
+function closeModal(){$('#modal').classList.remove('on');document.body.style.overflow=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('.x'))closeModal()});
+
+function openItem(it){
+  const f=(k,l,v,t='text',extra='')=>`<div><label for="m_${k}">${l}</label><input id="m_${k}" type="${t}" value="${esc(v??'')}" ${extra}></div>`;
+  openModal(`<div class="sheet-head"><h2>Article</h2><button class="x" aria-label="Fermer">×</button></div>
+  ${(it.photos||[]).length?`<div class="photos-strip">${it.photos.map((p,i)=>`<img src="${blobUrl('p'+it.id+i,p)}" alt="">`).join('')}</div>`:''}
+  <div class="btns" style="margin-top:4px">
+    ${(it.photos||[]).length?'<button class="btn small" id="m_share">📤 Photos</button>':''}
+    <button class="btn small" id="m_cpt">Copier le titre</button><button class="btn small" id="m_cpd">Copier la description</button>
+  </div>
+  ${isRelance(it)?`<div class="hint">En ligne depuis ${daysSince(it.onlineAt)} jours. Pense à baisser un peu le prix ou à republier l'annonce avec une nouvelle photo de couverture.<div class="btns"><button class="btn small" id="m_relance">♻️ Je l'ai republié (−10 %)</button></div></div>`:''}
+  <label for="m_status">Statut</label><select id="m_status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===it.status?'selected':''}>${v}</option>`).join('')}</select>
+  <div class="row">${f('price','Prix de vente (€)',it.price,'text','inputmode="decimal"')}${f('soldPrice','Prix réellement vendu (€)',it.soldPrice||'','text','inputmode="decimal" placeholder="si différent"')}</div>
+  <div class="row3">${f('buyPrice','Prix d\'achat (€)',it.buyPrice,'text','inputmode="decimal"')}${f('shipIn','Port fournisseur (€)',it.shipIn,'text','inputmode="decimal"')}${f('packaging','Emballage (€)',it.packaging,'text','inputmode="decimal"')}</div>
+  <div class="row3">${f('otherCosts','Autres frais (€)',it.otherCosts||'','text','inputmode="decimal" placeholder="boost…"')}${f('qty','Quantité',it.qty||1,'text','inputmode="numeric"')}${f('supplier','Fournisseur',it.supplier)}</div>
+  <label for="m_account">Compte Vinted</label><select id="m_account">${[...new Set([...accountsList(),it.account].filter(Boolean))].map(a=>`<option ${a===it.account?'selected':''}>${esc(a)}</option>`).join('')}</select>
+  <div class="row">${f('buyDate','Date d\'achat',it.buyDate,'date')}${f('onlineAt','Mis en ligne le',it.onlineAt,'date')}</div>
+  <div class="row">${f('soldAt','Vendu le',it.soldAt,'date')}${f('shippedAt','Expédié le',it.shippedAt,'date')}</div>
+  ${f('title','Titre',it.title)}
+  <label for="m_description">Description</label><textarea id="m_description">${esc(it.description)}</textarea>
+  <label for="m_notes">Notes perso</label><input id="m_notes" value="${esc(it.notes||'')}" placeholder="ex : n° de suivi, acheteur…">
+  <div class="marginbox" id="m_margin"></div>
+  <div class="btns"><button class="btn primary" id="m_save">Enregistrer</button><button class="btn" id="m_dup">Dupliquer</button><button class="btn danger" id="m_del">Supprimer</button></div>`);
+  const read=()=>{const g=k=>$('#m_'+k).value;return{...it,status:g('status'),price:num(g('price')),soldPrice:num(g('soldPrice')),buyPrice:num(g('buyPrice')),shipIn:num(g('shipIn')),packaging:num(g('packaging')),otherCosts:num(g('otherCosts')),qty:Math.max(1,Math.round(num(g('qty')))||1),supplier:g('supplier').trim(),buyDate:g('buyDate'),onlineAt:g('onlineAt'),soldAt:g('soldAt'),shippedAt:g('shippedAt'),title:g('title').trim(),description:g('description'),notes:g('notes'),account:g('account')}};
+  const upd=()=>{const o=read(),rev=num(o.soldPrice)||num(o.price),p=profitOf(o,rev);$('#m_margin').innerHTML=`<div><b>${eur(costOf(o))}</b><span>Coût</span></div><div><b class="${p>=0?'pos':'neg'}">${eur(p)}</b><span>Bénéfice net</span></div><div><b>${rev?Math.round(p/rev*100)+' %':'–'}</b><span>Marge</span></div>`};
+  upd();$('#sheet').addEventListener('input',upd);
+  $('#m_status').addEventListener('change',e=>{const s=e.target.value;if(s==='enligne'&&!$('#m_onlineAt').value)$('#m_onlineAt').value=today();if(SOLD(s)&&!$('#m_soldAt').value)$('#m_soldAt').value=today();if(s==='expedie'&&!$('#m_shippedAt').value)$('#m_shippedAt').value=today();upd()});
+  $('#m_share')?.addEventListener('click',()=>shareBlobs(it.photos,it.title));
+  $('#m_cpt').addEventListener('click',()=>copyText($('#m_title').value));
+  $('#m_cpd').addEventListener('click',()=>copyText($('#m_description').value));
+  $('#m_relance')?.addEventListener('click',async()=>{const np=Math.max(1,Math.round(num(it.price)*.9));if(!confirm(`Nouveau prix : ${eur(np)} et compteur remis à zéro ?`))return;await itemPut({...read(),price:np,onlineAt:today()});closeModal();renderStock();toast('Relance notée ✓')});
+  $('#m_save').addEventListener('click',async()=>{
+    const o=read();
+    if(SOLD(o.status)&&!SOLD(it.status)&&o.qty>1){
+      // vente d'un exemplaire sur un lot en stock
+      const sold={...o,id:uid(),qty:1,soldPrice:o.soldPrice||o.price,createdAt:o.createdAt};
+      await itemPut(sold);await itemPut({...o,status:it.status,qty:o.qty-1,soldAt:'',shippedAt:'',soldPrice:0});
+      toast(`1 vendu ✓ — il en reste ${o.qty-1}`);
+    }else{if(SOLD(o.status)&&!o.soldPrice)o.soldPrice=o.price;await itemPut(o);toast('Enregistré ✓')}
+    closeModal();renderStock();
+  });
+  $('#m_dup').addEventListener('click',async()=>{await itemPut({...read(),id:uid(),createdAt:today(),status:'stock',onlineAt:'',soldAt:'',shippedAt:'',soldPrice:0});closeModal();renderStock();toast('Article dupliqué ✓')});
+  $('#m_del').addEventListener('click',async()=>{if(!confirm('Supprimer définitivement cet article ?'))return;await itemDel(it.id);closeModal();renderStock();toast('Supprimé')});
+}
+
+/* ---------------- MESSAGES ---------------- */
+let msgs=[];
+const saveMsgs=()=>kvSet('messages',msgs);
+function renderMsgs(){
+  $('#msgList').innerHTML=msgs.map((m,i)=>`<div class="msg"><div class="h"><b>${esc(m.t)}</b><span><button class="btn small" data-mc="${i}">Copier</button> <button class="btn small" data-me="${i}">Modifier</button></span></div><p>${esc(m.m)}</p></div>`).join('')||'<div class="empty">Aucun message.</div>';
+}
+function editMsg(i){
+  const m=i>=0?msgs[i]:{t:'',m:''};
+  openModal(`<div class="sheet-head"><h2>${i>=0?'Modifier':'Nouveau'} message</h2><button class="x" aria-label="Fermer">×</button></div>
+  <label for="mm_t">Nom</label><input id="mm_t" value="${esc(m.t)}"><label for="mm_m">Texte</label><textarea id="mm_m">${esc(m.m)}</textarea>
+  <div class="btns"><button class="btn primary" id="mm_s">Enregistrer</button>${i>=0?'<button class="btn danger" id="mm_d">Supprimer</button>':''}</div>`);
+  $('#mm_s').addEventListener('click',()=>{const v={t:$('#mm_t').value.trim()||'Message',m:$('#mm_m').value};if(i>=0)msgs[i]=v;else msgs.push(v);saveMsgs();renderMsgs();closeModal()});
+  $('#mm_d')?.addEventListener('click',()=>{if(!confirm('Supprimer ce message ?'))return;msgs.splice(i,1);saveMsgs();renderMsgs();closeModal()});
+}
+$('#msgList').addEventListener('click',e=>{const c=e.target.closest('[data-mc]'),ed=e.target.closest('[data-me]');if(c)copyText(msgs[+c.dataset.mc].m);if(ed)editMsg(+ed.dataset.me)});
+$('#addMsg').addEventListener('click',()=>editMsg(-1));
+
+/* ---------------- CHIFFRES ---------------- */
+async function renderStats(){
+  const all=await itemsAll(),sold=all.filter(i=>SOLD(i.status)),live=all.filter(i=>!SOLD(i.status));
+  const rev=i=>num(i.soldPrice)||num(i.price);
+  const ca=sold.reduce((s,i)=>s+rev(i),0),ben=sold.reduce((s,i)=>s+profitOf(i,rev(i)),0);
+  const stockVal=live.reduce((s,i)=>s+costOf(i)*(i.qty||1),0),stockN=live.reduce((s,i)=>s+(i.qty||1),0);
+  const delays=sold.filter(i=>i.onlineAt&&i.soldAt).map(i=>(new Date(i.soldAt)-new Date(i.onlineAt))/864e5);
+  const relances=all.filter(isRelance);
+  $('#kpis').innerHTML=[[eur(ca),'Chiffre d\'affaires'],[eur(ben),'Bénéfice net'],[sold.length,'Ventes'],[ca?Math.round(ben/ca*100)+' %':'–','Marge moyenne'],[`${stockN} · ${eur(stockVal)}`,'Stock (articles · valeur d\'achat)'],[delays.length?Math.round(delays.reduce((a,b)=>a+b,0)/delays.length)+' j':'–','Délai moyen de vente']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  const months={};for(const i of sold){const k=(i.soldAt||i.createdAt||'').slice(0,7)||'?';(months[k]??=({n:0,ca:0,b:0}));months[k].n++;months[k].ca+=rev(i);months[k].b+=profitOf(i,rev(i))}
+  const accs={};for(const i of sold){const k=i.account||'Principal';(accs[k]??=({n:0,ca:0,b:0}));accs[k].n++;accs[k].ca+=rev(i);accs[k].b+=profitOf(i,rev(i))}
+  $('#accCard').hidden=Object.keys(accs).length<2&&accountsList().length<2;
+  $('#accTable').innerHTML=`<table><tr><th>Compte</th><th>Ventes</th><th>CA</th><th>Bénéfice</th></tr>${Object.entries(accs).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${eur(v.ca)}</td><td class="${v.b>=0?'pos':'neg'}">${eur(v.b)}</td></tr>`).join('')}</table>`;
+  const li=await kvGet('lastImport');$('#importInfo').textContent=li?`Dernier import : ${new Date(li).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}. Les ventes sont aussi importées à chaque ouverture de l'appli.`:'Récupère les ventes détectées dans tes e-mails Vinted (voir Réglages).';
+  const mk=Object.keys(months).sort().reverse();
+  $('#monthTable').innerHTML=mk.length?`<table><tr><th>Mois</th><th>Ventes</th><th>CA</th><th>Bénéfice</th></tr>${mk.map(k=>{const d=new Date(k+'-01');const lbl=isNaN(d)?k:d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return `<tr><td>${cap(lbl)}</td><td>${months[k].n}</td><td>${eur(months[k].ca)}</td><td class="${months[k].b>=0?'pos':'neg'}">${eur(months[k].b)}</td></tr>`}).join('')}</table>`:'<div class="empty">Pas encore de vente enregistrée.</div>';
+  $('#relanceList').innerHTML=relances.length?relances.map(i=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${esc(i.title)}</span><span class="pill relance">${daysSince(i.onlineAt)} j</span></div>`).join('')+'<p class="muted">Ouvre-les depuis l\'onglet Stock → « À relancer ».</p>':'<div class="empty">Rien à relancer 👌</div>';
+  const years=[...new Set([new Date().getFullYear(),...all.map(i=>+(i.soldAt||i.buyDate||i.createdAt||'').slice(0,4)).filter(Boolean)])].sort((a,b)=>b-a);
+  const cur=$('#expYear').value;$('#expYear').innerHTML=years.map(y=>`<option ${String(y)===cur?'selected':''}>${y}</option>`).join('');
+}
+function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{const s=typeof v==='number'?v.toFixed(2).replace('.',','):String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\r\n')}
+function download(name,text,type='text/csv;charset=utf-8'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const fr=d=>d?d.split('-').reverse().join('/'):'';
+$('#importBtn').addEventListener('click',()=>importSales(false));
+$('#expRecettes').addEventListener('click',async()=>{
+  const y=$('#expYear').value,rows=(await itemsAll()).filter(i=>SOLD(i.status)&&(i.soldAt||'').startsWith(y)).sort((a,b)=>a.soldAt.localeCompare(b.soldAt));
+  download(`livre-recettes-${y}.csv`,csv([['Date d\'encaissement','Référence','Client / plateforme','Nature de la vente','Montant (€)','Mode de règlement'],...rows.map(i=>[fr(i.soldAt),i.id,'Vinted',i.title,num(i.soldPrice)||num(i.price),'Virement Vinted'])]));
+});
+$('#expAchats').addEventListener('click',async()=>{
+  const y=$('#expYear').value,rows=(await itemsAll()).filter(i=>(i.buyDate||i.createdAt||'').startsWith(y)).sort((a,b)=>(a.buyDate||'').localeCompare(b.buyDate||''));
+  download(`registre-achats-${y}.csv`,csv([['Date d\'achat','Fournisseur','Article','Quantité','Prix unitaire (€)','Port + emballage unitaire (€)','Total (€)'],...rows.map(i=>{const q=i.qty||1,extra=num(i.shipIn)+num(i.packaging);return[fr(i.buyDate||i.createdAt),i.supplier||'',i.title,q,num(i.buyPrice),extra,(num(i.buyPrice)+extra)*q]})]));
+});
+const blobToDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+const dataURLToBlob=async u=>(await fetch(u)).blob();
+$('#backup').addEventListener('click',async()=>{
+  toast('Préparation de la sauvegarde…');
+  const items=await itemsAll(),outItems=[];
+  for(const it of items)outItems.push({...it,thumb:it.thumb?await blobToDataURL(it.thumb):null,photos:await Promise.all((it.photos||[]).map(blobToDataURL))});
+  const bgs={};for(const k in CATS){const b=await kvGet('bg:'+k);if(b)bgs[k]=await blobToDataURL(b)}
+  download(`studio-revente-sauvegarde-${today()}.json`,JSON.stringify({app:'studio-revente',v:1,date:today(),settings:S,messages:msgs,backgrounds:bgs,items:outItems}),'application/json');
+});
+$('#restoreIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(d.app!=='studio-revente')throw new Error('format');
+    if(!confirm(`Restaurer ${d.items.length} article(s) du ${fr(d.date)} ? Les articles déjà présents avec le même identifiant seront remplacés.`))return;
+    for(const it of d.items)await itemPut({...it,thumb:it.thumb?await dataURLToBlob(it.thumb):null,photos:await Promise.all((it.photos||[]).map(dataURLToBlob))});
+    if(d.settings){S=mergeSettings(d.settings);await saveSettings()}
+    if(d.messages){msgs=d.messages;await saveMsgs()}
+    for(const [k,u] of Object.entries(d.backgrounds||{})){const b=await dataURLToBlob(u);await kvSet('bg:'+k,b);bgCanvas[k]=await blobToCanvas(b,2400)}
+    toast('Sauvegarde restaurée ✓');renderAll();
+  }catch(err){console.error(err);toast('Fichier de sauvegarde invalide')}
+});
+
+/* ---------------- RÉGLAGES ---------------- */
+function mergeSettings(s){const o=structuredClone(DEFAULT_SETTINGS);Object.assign(o,s||{});o.zones=structuredClone(DEFAULT_SETTINGS.zones);for(const k in o.zones)Object.assign(o.zones[k],(s&&s.zones&&s.zones[k])||{});return o}
+function drawBgPreview(cat){
+  const c=$(`#bgp_${cat}`);if(!c)return;const W=240,[w0,h0]=outSize(),H=Math.round(W*h0/w0);c.width=W;c.height=H;const ctx=c.getContext('2d');
+  drawBackground(ctx,W,H,cat);const z=S.zones[cat];ctx.setLineDash([6,4]);ctx.strokeStyle='rgba(47,111,98,.95)';ctx.lineWidth=2;ctx.strokeRect(W*(1-z.w)/2,z.cy*H-z.h*H/2,z.w*W,z.h*H);
+  ctx.setLineDash([]);ctx.fillStyle='rgba(47,111,98,.9)';ctx.font='12px sans-serif';ctx.fillText('zone article',W*(1-z.w)/2+5,z.cy*H-z.h*H/2+15);
+}
+function renderBgSettings(){
+  const zs=[['w','Largeur',.2,1,.01],['h','Hauteur',.2,1,.01],['cy','Position verticale',.2,.8,.01],['shadow','Ombre',0,.7,.01]];
+  $('#bgSettings').innerHTML=Object.entries(CATS).map(([k,v])=>`<div class="bgset"><div><canvas id="bgp_${k}"></canvas></div><div>
+    <b style="font-size:14px">${v.bg}</b>
+    <div class="btns" style="margin-top:6px"><label class="btn small" style="margin:0;color:var(--ink)">📷 Choisir le fond<input type="file" accept="image/*" class="sr" data-bgin="${k}"></label>${bgCanvas[k]?`<button class="btn small danger" data-bgdel="${k}">Retirer</button>`:''}</div>
+    <div class="sl" style="grid-template-columns:86px 1fr"><span>Couleur unie</span><input type="color" data-zc="${k}" value="${S.zones[k].color}"></div>
+    ${zs.map(([z,l,mn,mx,st])=>`<div class="sl"><span>${l}</span><input type="range" data-z="${k}.${z}" min="${mn}" max="${mx}" step="${st}" value="${S.zones[k][z]}"><output>${Math.round(S.zones[k][z]*100)}</output></div>`).join('')}
+  </div></div>`).join('');
+  for(const k in CATS)drawBgPreview(k);
+}
+$('#bgSettings').addEventListener('input',e=>{
+  const r=e.target;
+  if(r.dataset.z){const [k,z]=r.dataset.z.split('.');S.zones[k][z]=+r.value;r.nextElementSibling.textContent=Math.round(r.value*100);drawBgPreview(k)}
+  if(r.dataset.zc){S.zones[r.dataset.zc].color=r.value;drawBgPreview(r.dataset.zc)}
+});
+$('#bgSettings').addEventListener('change',async e=>{
+  const r=e.target;
+  if(r.dataset.z||r.dataset.zc){await saveSettings();studio.photos.forEach(refreshPhoto)}
+  if(r.dataset.bgin&&r.files[0]){const k=r.dataset.bgin,c=await blobToCanvas(r.files[0],2400),b=await canvasToBlob(c,'image/jpeg',.92);await kvSet('bg:'+k,b);bgCanvas[k]=c;renderBgSettings();studio.photos.forEach(refreshPhoto);toast('Fond enregistré ✓')}
+});
+$('#bgSettings').addEventListener('click',async e=>{const b=e.target.closest('[data-bgdel]');if(!b)return;const k=b.dataset.bgdel;await kvDel('bg:'+k);delete bgCanvas[k];renderBgSettings();studio.photos.forEach(refreshPhoto)});
+const SFIELDS=[['s_ratio','ratio',v=>v],['s_model','model',v=>v],['s_envoi','envoi',v=>v],['s_sign','signature',v=>v],['s_tags','hashtags',v=>v==='1'],['s_coef','coef',num],['s_relance','relanceDays',num],['s_comm','commission',num],['s_urssaf','urssaf',num],['s_accounts','accounts',v=>v],['s_sales','salesUrls',v=>v.trim()]];
+function renderSettingsForm(){for(const [id,k] of SFIELDS){const el=$('#'+id);el.value=k==='hashtags'?(S[k]?'1':'0'):String(S[k]).replace('.',el.inputMode==='decimal'?',':'.')}}
+for(const [id,k,conv] of SFIELDS)$('#'+id).addEventListener('change',async e=>{S[k]=conv(e.target.value);await saveSettings();if(k==='ratio'){renderBgSettings();studio.photos.forEach(refreshPhoto)}if(k==='accounts')renderAccounts();if(k==='salesUrls')importSales(false);autoGen();toast('Réglage enregistré ✓')});
+
+/* ---------------- Comptes & ventes automatiques ---------------- */
+const accountsList=()=>{const a=String(S.accounts||'Principal').split(',').map(x=>x.trim()).filter(Boolean);return a.length?a:['Principal']};
+function renderAccounts(){const cur=F('acc').value;F('acc').innerHTML=accountsList().map(a=>`<option>${esc(a)}</option>`).join('');if(accountsList().includes(cur))F('acc').value=cur}
+async function importSales(silent){
+  const urls=String(S.salesUrls||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
+  if(!urls.length){if(!silent)toast('Ajoute d\'abord le lien du script dans Réglages');return}
+  let added=0,matched=0,errors=0;
+  for(const u of urls){
+    try{
+      const r=await fetch(u);const d=await r.json();if(d.erreur)throw new Error(d.erreur);
+      const all=await itemsAll();const known=new Set(all.map(i=>i.extId).filter(Boolean));
+      for(const v of d.ventes||[]){
+        if(!v.id||known.has(v.id))continue;known.add(v.id);
+        const day=String(v.date||'').slice(0,10)||today(),prix=num(v.prix),title=String(v.article||'Article vendu').trim();
+        const same=all.find(i=>!SOLD(i.status)&&!i.extId&&i.title&&i.title.trim().toLowerCase()===title.toLowerCase());
+        if(same){
+          if((same.qty||1)>1){await itemPut({...same,qty:same.qty-1});await itemPut({...same,id:uid(),qty:1,status:'vendu',soldAt:day,soldPrice:prix||same.price,extId:v.id,account:v.compte||same.account})}
+          else await itemPut({...same,status:'vendu',soldAt:day,soldPrice:prix||same.price,extId:v.id,account:v.compte||same.account});
+          matched++;
+        }else{
+          await itemPut({id:uid(),extId:v.id,createdAt:day,buyDate:day,category:'vetement',type:'',title,brand:'',size:'',condition:'',color:'',material:'',style:'',measures:'',defects:'',buyPrice:0,shipIn:0,packaging:0,otherCosts:0,qty:1,supplier:'',price:prix,soldPrice:prix,status:'vendu',onlineAt:'',soldAt:day,shippedAt:'',description:'',notes:'📩 Importé depuis les e-mails : pense à compléter le prix d\'achat',account:v.compte||'',photos:[],thumb:null});
+          added++;
+        }
+      }
+    }catch(e){console.error(e);errors++}
+  }
+  await kvSet('lastImport',new Date().toISOString());
+  const n=added+matched;
+  if(n||!silent)toast(errors&&!n?'Import impossible : vérifie le lien dans Réglages':n?`${n} nouvelle(s) vente(s) importée(s) 💸`:'Aucune nouvelle vente');
+  if(n){renderStock();renderStats()}
+}
+
+/* ---------------- Navigation ---------------- */
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+b.dataset.tab));
+  window.scrollTo(0,0);
+  if(b.dataset.tab==='stock')renderStock();if(b.dataset.tab==='stats')renderStats();if(b.dataset.tab==='messages')renderMsgs();
+}));
+function renderAll(){renderAccounts();renderCatSeg();renderThumbs();renderEditor();renderMargin();renderSettingsForm();renderBgSettings();renderMsgs();renderStock();renderStats()}
+
+/* ---------------- Démarrage ---------------- */
+(async()=>{
+  try{
+    S=mergeSettings(await kvGet('settings'));
+    msgs=(await kvGet('messages'))||structuredClone(DEFAULT_MSGS);
+    for(const k in CATS){const b=await kvGet('bg:'+k);if(b)bgCanvas[k]=await blobToCanvas(b,2400)}
+  }catch(e){console.error(e);$('#saveState').textContent='⚠️ Stockage indisponible (navigation privée ?)'}
+  renderAll();
+  importSales(true);
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
