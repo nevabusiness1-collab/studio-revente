@@ -148,6 +148,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
         <div class="btns">
           <button class="btn small" id="edAuto">✨ Auto</button>
           <button class="btn small" id="edCut">✂️ Détourer</button>
+          <button class="btn small" id="edTry">👗 Essayer sur ma modèle</button>
           <button class="btn small" id="edReset">↺ Réinitialiser</button>
           <button class="btn small" id="edFirst">⭐ Mettre en 1re</button>
           <button class="btn small danger" id="edDel">Supprimer</button>
@@ -281,6 +282,15 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
     <div id="bgSettings"></div>
   </div>
   <div class="card">
+    <h2>Ma modèle IA (essayage)</h2>
+    <p class="muted" style="margin-top:0">Ajoute les photos de ta modèle (de face, de dos…). Pour chaque photo, règle la <b>zone protégée</b> (cadre rouge) sur le visage, le téléphone et la main : elle restera exactement identique sur toutes les photos générées. Les bandes noires des captures d'écran sont retirées automatiquement.</p>
+    <div id="modelList"></div>
+    <div class="btns"><label class="btn" style="margin:0;color:var(--ink);font-size:15px">＋ Ajouter une photo de la modèle<input type="file" id="modelIn" accept="image/*" class="sr"></label></div>
+    <label for="s_hf">Jeton Hugging Face (optionnel, gratuit)</label>
+    <input id="s_hf" placeholder="hf_…" autocomplete="off">
+    <p class="muted">L'essayage utilise une IA gratuite en ligne (IDM-VTON), avec un quota quotidien. Si tu vois « quota dépassé », crée un compte gratuit sur huggingface.co → Settings → Access Tokens → « Read », et colle le jeton ici pour avoir plus d'essais. Fonctionne surtout pour les hauts : vestes, pulls, tops, manteaux courts.</p>
+  </div>
+  <div class="card">
     <h2>Photos</h2>
     <label for="s_ratio">Format des photos</label>
     <select id="s_ratio"><option value="3:4">Portrait 3:4 (conseillé)</option><option value="4:5">Portrait 4:5</option><option value="1:1">Carré 1:1</option></select>
@@ -402,7 +412,7 @@ const DEFAULT_MSGS=[
 const DEFAULT_SETTINGS={ratio:'3:4',model:'isnet_quint8',coef:2.5,commission:0,urssaf:12.3,relanceDays:14,signature:'',hashtags:true,
   envoi:'Envoi soigné sous 24/48h.',
   zones:{vetement:{w:.8,h:.76,cy:.53,shadow:.28,color:'#f1ede6'},chaussures:{w:.74,h:.56,cy:.56,shadow:.32,color:'#f1ede6'},sac:{w:.64,h:.62,cy:.54,shadow:.3,color:'#f1ede6'},accessoire:{w:.56,h:.56,cy:.5,shadow:.25,color:'#f1ede6'}}};
-DEFAULT_SETTINGS.accounts='Principal';DEFAULT_SETTINGS.salesUrls='';
+DEFAULT_SETTINGS.hfToken='';DEFAULT_SETTINGS.accounts='Principal';DEFAULT_SETTINGS.salesUrls='';
 let S=structuredClone(DEFAULT_SETTINGS);
 const bgCanvas={}; // fonds perso chargés
 const saveSettings=()=>kvSet('settings',S);
@@ -540,7 +550,7 @@ function renderCatSeg(){
 $('#catSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;studio.cat=b.dataset.c;renderCatSeg();studio.photos.forEach(refreshPhoto);autoGen()});
 function renderThumbs(){
   const html=studio.photos.map((p,i)=>`<button class="thumb ${p.id===studio.sel?'sel':''}" data-id="${p.id}" aria-label="Photo ${i+1}">
-    ${p.thumbUrl?`<img src="${p.thumbUrl}" alt="">`:''}${i===0?'<span class="tag">Couverture</span>':''}${p.useBg?'<span class="tag" style="left:auto;right:4px">Fond</span>':''}
+    ${p.thumbUrl?`<img src="${p.thumbUrl}" alt="">`:''}${i===0?'<span class="tag">Couverture</span>':''}${p.useBg?'<span class="tag" style="left:auto;right:4px">Fond</span>':''}${p.ai?'<span class="tag" style="left:auto;right:4px">IA</span>':''}
     ${p.busy?'<span class="spin">✂️ Détourage…</span>':''}</button>`).join('');
   $('#thumbs').innerHTML=html+`<label class="add-photo" for="fileIn"><b>＋</b>Ajouter<br>des photos</label>`;
   const has=studio.photos.length>0;$('#cutAll').disabled=!has;$('#autoAll').disabled=!has;$('#exportPhotos').disabled=!has;
@@ -836,7 +846,8 @@ $('#backup').addEventListener('click',async()=>{
   const items=await itemsAll(),outItems=[];
   for(const it of items)outItems.push({...it,thumb:it.thumb?await blobToDataURL(it.thumb):null,photos:await Promise.all((it.photos||[]).map(blobToDataURL))});
   const bgs={};for(const k in CATS){const b=await kvGet('bg:'+k);if(b)bgs[k]=await blobToDataURL(b)}
-  download(`studio-revente-sauvegarde-${today()}.json`,JSON.stringify({app:'studio-revente',v:1,date:today(),settings:S,messages:msgs,backgrounds:bgs,items:outItems}),'application/json');
+  const mods=[];for(const m of models)mods.push({id:m.id,name:m.name,zone:m.zone,blob:await blobToDataURL(m.blob)});
+  download(`studio-revente-sauvegarde-${today()}.json`,JSON.stringify({app:'studio-revente',v:1,date:today(),settings:S,messages:msgs,backgrounds:bgs,items:outItems,models:mods}),'application/json');
 });
 $('#restoreIn').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -847,6 +858,7 @@ $('#restoreIn').addEventListener('change',async e=>{
     if(d.settings){S=mergeSettings(d.settings);await saveSettings()}
     if(d.messages){msgs=d.messages;await saveMsgs()}
     for(const [k,u] of Object.entries(d.backgrounds||{})){const b=await dataURLToBlob(u);await kvSet('bg:'+k,b);bgCanvas[k]=await blobToCanvas(b,2400)}
+    if(d.models&&d.models.length){models=[];for(const m of d.models){const blob=await dataURLToBlob(m.blob);models.push({...m,blob,canvas:await blobToCanvas(blob,2000)})}await saveModels()}
     toast('Sauvegarde restaurée ✓');renderAll();
   }catch(err){console.error(err);toast('Fichier de sauvegarde invalide')}
 });
@@ -879,9 +891,113 @@ $('#bgSettings').addEventListener('change',async e=>{
   if(r.dataset.bgin&&r.files[0]){const k=r.dataset.bgin,c=await blobToCanvas(r.files[0],2400),b=await canvasToBlob(c,'image/jpeg',.92);await kvSet('bg:'+k,b);bgCanvas[k]=c;renderBgSettings();studio.photos.forEach(refreshPhoto);toast('Fond enregistré ✓')}
 });
 $('#bgSettings').addEventListener('click',async e=>{const b=e.target.closest('[data-bgdel]');if(!b)return;const k=b.dataset.bgdel;await kvDel('bg:'+k);delete bgCanvas[k];renderBgSettings();studio.photos.forEach(refreshPhoto)});
-const SFIELDS=[['s_ratio','ratio',v=>v],['s_model','model',v=>v],['s_envoi','envoi',v=>v],['s_sign','signature',v=>v],['s_tags','hashtags',v=>v==='1'],['s_coef','coef',num],['s_relance','relanceDays',num],['s_comm','commission',num],['s_urssaf','urssaf',num],['s_accounts','accounts',v=>v],['s_sales','salesUrls',v=>v.trim()]];
+const SFIELDS=[['s_ratio','ratio',v=>v],['s_model','model',v=>v],['s_envoi','envoi',v=>v],['s_sign','signature',v=>v],['s_tags','hashtags',v=>v==='1'],['s_coef','coef',num],['s_relance','relanceDays',num],['s_comm','commission',num],['s_urssaf','urssaf',num],['s_accounts','accounts',v=>v],['s_sales','salesUrls',v=>v.trim()],['s_hf','hfToken',v=>v.trim()]];
 function renderSettingsForm(){for(const [id,k] of SFIELDS){const el=$('#'+id);el.value=k==='hashtags'?(S[k]?'1':'0'):String(S[k]).replace('.',el.inputMode==='decimal'?',':'.')}}
-for(const [id,k,conv] of SFIELDS)$('#'+id).addEventListener('change',async e=>{S[k]=conv(e.target.value);await saveSettings();if(k==='ratio'){renderBgSettings();studio.photos.forEach(refreshPhoto)}if(k==='accounts')renderAccounts();if(k==='salesUrls')importSales(false);autoGen();toast('Réglage enregistré ✓')});
+for(const [id,k,conv] of SFIELDS)$('#'+id).addEventListener('change',async e=>{S[k]=conv(e.target.value);await saveSettings();if(k==='ratio'){renderBgSettings();studio.photos.forEach(refreshPhoto)}if(k==='accounts')renderAccounts();if(k==='hfToken')vtonP=null;if(k==='salesUrls')importSales(false);autoGen();toast('Réglage enregistré ✓')});
+
+/* ---------------- Modèle IA & essayage virtuel ---------------- */
+let models=[];
+const GRADIO='https://esm.sh/@gradio/client@1.19.1';
+async function loadModels(){models=[];for(const m of (await kvGet('models'))||[])models.push({...m,canvas:await blobToCanvas(m.blob,2000)})}
+const saveModels=()=>kvSet('models',models.map(({canvas,...m})=>m));
+function trimBlackBars(c){
+  const ctx=c.getContext('2d'),{width:w,height:h}=c,d=ctx.getImageData(0,0,w,h).data;
+  const dark=y=>{let s=0,n=0;for(let x=0;x<w;x+=3){const i=(y*w+x)*4;s+=d[i]+d[i+1]+d[i+2];n++}return s/(n*3)<16};
+  let best=[0,h],bl=0,cur=null;
+  for(let y=0;y<=h;y++){if(y<h&&!dark(y)){if(cur===null)cur=y}else if(cur!==null){if(y-cur>bl){bl=y-cur;best=[cur,y]}cur=null}}
+  if(bl>=h*.98||bl<h*.3)return c;
+  const o=document.createElement('canvas');o.width=w;o.height=best[1]-best[0];o.getContext('2d').drawImage(c,0,best[0],w,o.height,0,0,w,o.height);return o;
+}
+function drawModelPreview(i){
+  const m=models[i],c=$(`#mdp_${i}`);if(!m||!c)return;const W=240,H=Math.round(W*m.canvas.height/m.canvas.width);c.width=W;c.height=H;
+  const ctx=c.getContext('2d');ctx.drawImage(m.canvas,0,0,W,H);const z=m.zone;
+  ctx.fillStyle='rgba(220,40,40,.18)';ctx.fillRect(z.x0*W,z.y0*H,(z.x1-z.x0)*W,(z.y1-z.y0)*H);
+  ctx.strokeStyle='#dc2828';ctx.lineWidth=2;ctx.strokeRect(z.x0*W,z.y0*H,(z.x1-z.x0)*W,(z.y1-z.y0)*H);
+}
+function renderModels(){
+  const zs=[['y0','Haut'],['y1','Bas'],['x0','Gauche'],['x1','Droite']];
+  $('#modelList').innerHTML=models.length?models.map((m,i)=>`<div class="bgset"><div><canvas id="mdp_${i}"></canvas></div><div>
+    <label for="mdn_${i}" style="margin-top:0">Nom de la pose</label><input id="mdn_${i}" data-mdn="${i}" value="${esc(m.name)}">
+    <div class="muted" style="margin:8px 0 2px">Zone protégée (cadre rouge)</div>
+    ${zs.map(([k,l])=>`<div class="sl"><span>${l}</span><input type="range" min="0" max="1" step="0.005" data-mz="${i}.${k}" value="${m.zone[k]}"><output>${Math.round(m.zone[k]*100)}</output></div>`).join('')}
+    <div class="btns"><button class="btn small danger" data-mdel="${i}">Supprimer</button></div></div></div>`).join(''):'<div class="empty">Aucune photo de modèle pour l\'instant.</div>';
+  models.forEach((_,i)=>drawModelPreview(i));
+}
+$('#modelIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const c=trimBlackBars(await blobToCanvas(f,2000)),blob=await canvasToBlob(c,'image/jpeg',.93);
+  models.push({id:uid(),name:models.length?'Pose '+(models.length+1):'Face',blob,canvas:c,zone:{x0:.33,x1:.67,y0:.12,y1:.42}});
+  await saveModels();renderModels();toast('Photo de la modèle ajoutée ✓ Règle la zone protégée.');
+});
+$('#modelList').addEventListener('input',e=>{
+  const r=e.target;
+  if(r.dataset.mz){const [i,k]=r.dataset.mz.split('.'),z=models[i].zone;z[k]=+r.value;
+    if(z.x0>z.x1)[z.x0,z.x1]=[z.x1,z.x0];if(z.y0>z.y1)[z.y0,z.y1]=[z.y1,z.y0];
+    r.nextElementSibling.textContent=Math.round(r.value*100);drawModelPreview(+i)}
+  if(r.dataset.mdn)models[r.dataset.mdn].name=r.value;
+});
+$('#modelList').addEventListener('change',()=>saveModels());
+$('#modelList').addEventListener('click',async e=>{const b=e.target.closest('[data-mdel]');if(!b||!confirm('Supprimer cette photo de modèle ?'))return;models.splice(+b.dataset.mdel,1);await saveModels();renderModels()});
+
+let vtonP=null;
+function vtonClient(){
+  if(!vtonP)vtonP=(async()=>{const {Client}=await import(GRADIO);return Client.connect('yisol/IDM-VTON',S.hfToken?{hf_token:S.hfToken}:{})})().catch(e=>{vtonP=null;throw e});
+  return vtonP;
+}
+function garmentImage(ph){
+  if(!ph.cut)return ph.base;
+  const bb=ph.bbox,pad=Math.round(Math.max(bb.w,bb.h)*.06),c=document.createElement('canvas');
+  c.width=bb.w+pad*2;c.height=bb.h+pad*2;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.drawImage(ph.cut,bb.x,bb.y,bb.w,bb.h,pad,pad,bb.w,bb.h);return c;
+}
+function protectZone(out,m){
+  const W=m.canvas.width,H=m.canvas.height,c=document.createElement('canvas');c.width=W;c.height=H;
+  const ctx=c.getContext('2d');ctx.drawImage(out,0,0,W,H);
+  const z=m.zone,x0=Math.round(z.x0*W),y0=Math.round(z.y0*H),w=Math.round(z.x1*W)-x0,h=Math.round(z.y1*H)-y0;
+  if(w<2||h<2)return c;
+  const f=Math.max(2,Math.round(Math.min(W,H)*.025)),a=ctx.getImageData(x0,y0,w,h),b=m.canvas.getContext('2d').getImageData(x0,y0,w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const d=Math.min(y0===0?f:y,x0===0?f:x,x0+w>=W?f:w-1-x,y0+h>=H?f:h-1-y),t=Math.min(1,d/f),i=(y*w+x)*4;
+    a.data[i]=a.data[i]*(1-t)+b.data[i]*t;a.data[i+1]=a.data[i+1]*(1-t)+b.data[i+1]*t;a.data[i+2]=a.data[i+2]*(1-t)+b.data[i+2]*t;
+  }
+  ctx.putImageData(a,x0,y0);return c;
+}
+async function tryOn(ph,m){
+  const {handle_file}=await import(GRADIO);const client=await vtonClient();
+  const g=await canvasToBlob(garmentImage(ph),'image/jpeg',.92),h=await canvasToBlob(m.canvas,'image/jpeg',.92);
+  const desc=[F('type').value,F('color').value,F('mat').value].filter(Boolean).join(' ')||'garment';
+  const r=await client.predict('/tryon',[{background:handle_file(h),layers:[],composite:null},handle_file(g),desc,true,true,30,Math.floor(Math.random()*1e6)]);
+  const d=r.data[0],url=typeof d==='string'?d:d.url;
+  const out=await blobToCanvas(await (await fetch(url)).blob(),4000);
+  return protectZone(out,m);
+}
+$('#edTry').addEventListener('click',()=>{
+  const ph=curPhoto();if(!ph)return;
+  if(!models.length){toast('Ajoute d\'abord ta modèle dans Réglages → Ma modèle IA');return}
+  openModal(`<div class="sheet-head"><h2>Essayer sur ma modèle</h2><button class="x" aria-label="Fermer">×</button></div>
+    <p class="muted" style="margin-top:0">L'article de la photo sélectionnée est mis sur ta modèle. Compte 20 à 60 secondes par pose. ${ph.cut?'':'Conseil : détoure d\'abord l\'article pour un meilleur résultat.'}</p>
+    ${models.map((m,i)=>`<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-pose="${i}" ${i===0?'checked':''} style="width:auto"> ${esc(m.name)}</label>`).join('')}
+    <div class="progress" id="tryProg" hidden><i style="width:30%"></i></div><p class="muted" id="tryMsg"></p>
+    <div class="btns"><button class="btn primary" id="tryGo">Lancer l'essayage</button></div>`);
+  $('#tryGo').addEventListener('click',async()=>{
+    const sel=$$('[data-pose]').filter(x=>x.checked).map(x=>models[+x.dataset.pose]);if(!sel.length)return;
+    $('#tryGo').disabled=true;$('#tryProg').hidden=false;let done=0;
+    for(const m of sel){
+      $('#tryMsg').textContent=`Essayage « ${m.name} » en cours… (${done+1}/${sel.length})`;
+      try{
+        const res=await tryOn(ph,m);
+        const np={id:uid(),base:res,cut:null,bbox:null,adj:defAdj(),useBg:false,ai:true};
+        studio.photos.push(np);await refreshPhoto(np);done++;
+        $('#tryProg i').style.width=Math.round(done/sel.length*100)+'%';
+      }catch(e){
+        console.error(e);const msg=String(e&&(e.message||e)||'');
+        $('#tryMsg').textContent=/quota|exceeded|GPU/i.test(msg)?'Quota gratuit dépassé pour aujourd\'hui. Ajoute un jeton Hugging Face gratuit dans Réglages, ou réessaie plus tard.':'L\'essayage a échoué (service saturé ou connexion). Réessaie dans quelques minutes.';
+        $('#tryGo').disabled=false;return;
+      }
+    }
+    closeModal();toast(`${done} photo(s) portée(s) ajoutée(s) ✓`);
+  });
+});
 
 /* ---------------- Comptes & ventes automatiques ---------------- */
 const accountsList=()=>{const a=String(S.accounts||'Principal').split(',').map(x=>x.trim()).filter(Boolean);return a.length?a:['Principal']};
@@ -922,7 +1038,7 @@ $$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
   window.scrollTo(0,0);
   if(b.dataset.tab==='stock')renderStock();if(b.dataset.tab==='stats')renderStats();if(b.dataset.tab==='messages')renderMsgs();
 }));
-function renderAll(){renderAccounts();renderCatSeg();renderThumbs();renderEditor();renderMargin();renderSettingsForm();renderBgSettings();renderMsgs();renderStock();renderStats()}
+function renderAll(){renderAccounts();renderModels();renderCatSeg();renderThumbs();renderEditor();renderMargin();renderSettingsForm();renderBgSettings();renderMsgs();renderStock();renderStats()}
 
 /* ---------------- Démarrage ---------------- */
 (async()=>{
@@ -930,6 +1046,7 @@ function renderAll(){renderAccounts();renderCatSeg();renderThumbs();renderEditor
     S=mergeSettings(await kvGet('settings'));
     msgs=(await kvGet('messages'))||structuredClone(DEFAULT_MSGS);
     for(const k in CATS){const b=await kvGet('bg:'+k);if(b)bgCanvas[k]=await blobToCanvas(b,2400)}
+    await loadModels();
   }catch(e){console.error(e);$('#saveState').textContent='⚠️ Stockage indisponible (navigation privée ?)'}
   renderAll();
   importSales(true);
