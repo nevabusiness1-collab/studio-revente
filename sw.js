@@ -1,5 +1,5 @@
 // Cache hors ligne : l'appli + la bibliothèque de détourage une fois téléchargée.
-const APP='sr-app-v2', LIBS='sr-libs-v1';
+const APP='sr-app-v3', LIBS='sr-libs-v1';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==APP&&k!==LIBS).map(k=>caches.delete(k)))));self.clients.claim()});

@@ -143,7 +143,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
       <div>
         <div class="seg" id="modeSeg">
           <button data-m="orig" class="on">Photo d'origine</button>
-          <button data-m="bg" id="modeBgBtn" disabled>Sur mon fond</button>
+          <button data-m="bg" id="modeBgBtn">Sur mon fond</button>
         </div>
         <div class="btns">
           <button class="btn small" id="edAuto">✨ Auto</button>
@@ -179,15 +179,18 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
       <div><label for="f_style">Style / coupe</label><input id="f_style" list="styleList" placeholder="ex : Oversize, chic…"><datalist id="styleList"></datalist></div>
       <div><label for="f_meas">Mesures (optionnel)</label><input id="f_meas" placeholder="ex : aisselle-aisselle 52 cm"></div>
     </div>
+    <div class="row">
+      <div><label for="f_gender">Pour</label><select id="f_gender"><option>Femme</option><option>Homme</option><option>Enfant</option><option value="">Mixte / non précisé</option></select></div>
+      <div><label for="f_details">Détails de la pièce</label><input id="f_details" placeholder="ex : col fausse fourrure, poches, boutons pression"></div>
+    </div>
     <label for="f_def">Défauts à signaler (laisser vide si aucun)</label>
     <input id="f_def" placeholder="ex : petite marque sur la manche gauche">
 
     <label for="f_acc">Compte Vinted</label><select id="f_acc"></select>
     <h3>Prix &amp; marge</h3>
-    <div class="row3">
+    <div class="row">
       <div><label for="f_buy">Prix d'achat (€)</label><input id="f_buy" inputmode="decimal" placeholder="0"></div>
       <div><label for="f_ship">Port fournisseur (€)</label><input id="f_ship" inputmode="decimal" placeholder="0"></div>
-      <div><label for="f_pack">Emballage (€)</label><input id="f_pack" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="row3">
       <div><label for="f_qty">Quantité</label><input id="f_qty" inputmode="numeric" value="1"></div>
@@ -397,7 +400,7 @@ const DEFAULT_MSGS=[
   {t:'Après réception',m:'Super que tout soit bien arrivé ! Si tu es satisfait(e), une petite évaluation m\'aiderait beaucoup 😊 Merci !'}
 ];
 const DEFAULT_SETTINGS={ratio:'3:4',model:'isnet_quint8',coef:2.5,commission:0,urssaf:12.3,relanceDays:14,signature:'',hashtags:true,
-  envoi:'📦 Envoi rapide et soigné sous 24/48h.',
+  envoi:'Envoi soigné sous 24/48h.',
   zones:{vetement:{w:.8,h:.76,cy:.53,shadow:.28,color:'#f1ede6'},chaussures:{w:.74,h:.56,cy:.56,shadow:.32,color:'#f1ede6'},sac:{w:.64,h:.62,cy:.54,shadow:.3,color:'#f1ede6'},accessoire:{w:.56,h:.56,cy:.5,shadow:.25,color:'#f1ede6'}}};
 DEFAULT_SETTINGS.accounts='Principal';DEFAULT_SETTINGS.salesUrls='';
 let S=structuredClone(DEFAULT_SETTINGS);
@@ -564,7 +567,7 @@ function drawPreview(){const ph=curPhoto();if(!ph)return;const [W,H]=outSize(),p
 function renderEditor(){
   const ph=curPhoto();$('#editorCard').hidden=!ph;if(!ph)return;
   for(const [k] of SLIDERS){const r=$(`[data-k="${k}"]`);r.value=ph.adj[k];$(`[data-o="${k}"]`).textContent=fmtSl(k,ph.adj[k])}
-  $('#modeBgBtn').disabled=!ph.cut;
+  $('#modeBgBtn').disabled=!!ph.busy;$('#modeBgBtn').textContent=ph.cut?'Sur mon fond':'Sur mon fond ✂️';
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='bg')===!!(ph.useBg&&ph.cut)));
   $('#edCut').textContent=ph.cut?'✂️ Refaire le détourage':'✂️ Détourer';$('#edCut').disabled=!!ph.busy;
   drawPreview();
@@ -572,7 +575,8 @@ function renderEditor(){
 const fmtSl=(k,v)=>k==='zoom'?(+v).toFixed(2):(k==='offX'||k==='offY')?Math.round(v*100):Math.round(v);
 $('#sliders').addEventListener('input',e=>{const r=e.target.closest('input');const ph=curPhoto();if(!r||!ph)return;ph.adj[r.dataset.k]=+r.value;$(`[data-o="${r.dataset.k}"]`).textContent=fmtSl(r.dataset.k,+r.value);cancelAnimationFrame(raf);raf=requestAnimationFrame(drawPreview)});
 $('#sliders').addEventListener('change',()=>{const ph=curPhoto();ph&&refreshPhoto(ph)});
-$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');const ph=curPhoto();if(!b||!ph||b.disabled)return;ph.useBg=b.dataset.m==='bg';ph.adj.zoom=1;ph.adj.offX=0;ph.adj.offY=0;ph.adj.rot=0;autoAdjust(ph);refreshPhoto(ph)});
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');const ph=curPhoto();if(!b||!ph||b.disabled)return;
+  if(b.dataset.m==='bg'&&!ph.cut){cutPhoto(ph).then(()=>{if(studio.photos[0]===ph)$('#f_color').value=detectColors(ph);autoGen()});return}ph.useBg=b.dataset.m==='bg';ph.adj.zoom=1;ph.adj.offX=0;ph.adj.offY=0;ph.adj.rot=0;autoAdjust(ph);refreshPhoto(ph)});
 $('#edAuto').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;autoAdjust(ph);refreshPhoto(ph)});
 $('#edCut').addEventListener('click',()=>{const ph=curPhoto();if(ph){ph.cut=null;cutPhoto(ph).then(()=>{if(studio.photos[0]===ph)$('#f_color').value=detectColors(ph);autoGen()})}});
 $('#edReset').addEventListener('click',()=>{const ph=curPhoto();if(!ph)return;ph.adj=defAdj();refreshPhoto(ph)});
@@ -586,7 +590,7 @@ $('#matList').innerHTML=MATS.map(t=>`<option value="${t}">`).join('');
 $('#styleList').innerHTML=STYLES.map(t=>`<option value="${t}">`).join('');
 function costOf(o){return num(o.buyPrice)+num(o.shipIn)+num(o.packaging)+num(o.otherCosts)}
 function profitOf(o,rev){rev=rev??num(o.price);return rev-costOf(o)-rev*num(S.commission)/100-rev*num(S.urssaf)/100}
-function formItem(){return{category:studio.cat,type:F('type').value.trim(),brand:F('brand').value.trim(),size:F('size').value.trim(),condition:F('cond').value,color:F('color').value.trim(),material:F('mat').value.trim(),style:F('style').value.trim(),measures:F('meas').value.trim(),defects:F('def').value.trim(),buyPrice:num(F('buy').value),shipIn:num(F('ship').value),packaging:num(F('pack').value),qty:Math.max(1,Math.round(num(F('qty').value))||1),supplier:F('sup').value.trim(),price:num(F('price').value),account:F('acc').value||'Principal'}}
+function formItem(){return{category:studio.cat,type:F('type').value.trim(),brand:F('brand').value.trim(),size:F('size').value.trim(),condition:F('cond').value,color:F('color').value.trim(),material:F('mat').value.trim(),style:F('style').value.trim(),measures:F('meas').value.trim(),defects:F('def').value.trim(),buyPrice:num(F('buy').value),shipIn:num(F('ship').value),packaging:0,qty:Math.max(1,Math.round(num(F('qty').value))||1),supplier:F('sup').value.trim(),price:num(F('price').value),gender:F('gender').value,details:F('details').value.trim(),account:F('acc').value||'Principal'}}
 function renderMargin(){
   const o=formItem(),c=costOf(o),p=profitOf(o),m=o.price?p/o.price*100:0;
   $('#marginBox').innerHTML=`<div><b>${eur(c)}</b><span>Coût total</span></div><div><b class="${p>=0?'pos':'neg'}">${eur(p)}</b><span>Bénéfice net</span></div><div><b>${o.price?Math.round(m)+' %':'–'}</b><span>Marge</span></div>`;
@@ -596,42 +600,53 @@ $('#suggestPrice').addEventListener('click',()=>{const c=costOf(formItem());if(!
 
 /* ---------------- Générateur d'annonces ---------------- */
 function slugTag(s){return '#'+s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'')}
+const TYPE_INFO=[
+  [/manteau|doudoune|parka|trench/i,'Manteau idéal pour l\'automne et l\'hiver, qui donne tout de suite de l\'allure à une tenue.',['manteau','coat','manteauhiver','outerwear','hiver','automne']],
+  [/veste|blouson|blazer|bomber|perfecto/i,'Pièce facile à porter à la mi-saison, qui structure aussi bien une tenue casual qu\'un look plus habillé.',['veste','blouson','jacket','outerwear','misaison','automne']],
+  [/pull|gilet|sweat|hoodie|cardigan/i,'Pièce confortable à porter au quotidien, idéale pour les journées plus fraîches.',['pull','maille','knitwear','cosy','automne','hiver']],
+  [/t-shirt|tee|top|body|blouse|chemise|débardeur/i,'Basique facile à associer, qui s\'adapte à toutes les tenues.',['top','haut','basique','essentiel']],
+  [/robe|jupe|combinaison/i,'Pièce facile à porter, de jour comme de soir.',['robe','dress','tenue','soiree']],
+  [/jean|pantalon|short|legging|jogging/i,'Bas polyvalent, confortable et facile à associer au quotidien.',['pantalon','bas','denim','basique']],
+  [/basket|sneaker/i,'Paire confortable et tendance, qui complète facilement une tenue décontractée.',['baskets','sneakers','chaussures','shoes']],
+  [/bott|escarpin|sandale|mule|mocassin|ballerine|derbie|talon|claquette/i,'Paire élégante et facile à associer, du quotidien aux tenues plus habillées.',['chaussures','shoes']],
+  [/sac|pochette|portefeuille/i,'Sac pratique et élégant, facile à porter au quotidien.',['sac','sacamain','bag','handbag']],
+];
+const CAT_INFO={vetement:['Pièce facile à associer et agréable à porter.',['vetement','vetements']],chaussures:['Paire facile à associer au quotidien.',['chaussures','shoes']],sac:['Sac pratique et élégant.',['sac','bag']],accessoire:['Accessoire qui apporte la touche finale à une tenue.',['accessoire','accessoires']]};
+const MAT_INFO=[[/fausse fourrure/i,'Fausse fourrure au rendu doux et chaleureux.'],[/daim|su[eè]dine/i,'Finition effet daim, douce au toucher.'],[/simili/i,'Effet cuir, facile d\'entretien.'],[/cuir/i,'Cuir de belle tenue.'],[/cachemire|laine/i,'Matière douce et chaude.'],[/coton/i,'Coton agréable à porter.'],[/jean|denim/i,'Denim de bonne tenue.'],[/soie|satin/i,'Toucher fluide et rendu légèrement brillant.'],[/maille/i,'Maille douce et confortable.'],[/velours/i,'Velours doux au toucher.'],[/^lin$/i,'Lin léger et respirant.']];
+const GENERIC_TAGS=['mode','tendance','style','look','outfit','ootd','dressing','fashion'];
 function buildListing(o,seed=0){
+  const v=seed%3;
   const type=o.type||CATS[o.category].label, brand=o.brand&&!/^sans marque$/i.test(o.brand)?o.brand:'';
   const color=o.color?o.color.toLowerCase():'', mat=o.material?o.material.toLowerCase():'', style=o.style?o.style.toLowerCase():'';
+  const g=(o.gender||'').toLowerCase();
   const sizeT=o.size?(/unique/i.test(o.size)?'':(o.category==='chaussures'?` ${o.size}`:` T.${o.size}`)):'';
-  const titles=[
-    [type,brand,color,mat].filter(Boolean).join(' ')+sizeT,
-    [type,style,color,brand].filter(Boolean).join(' ')+sizeT,
-    [brand,type,mat,color].filter(Boolean).join(' ')+sizeT
-  ];
-  const title=cap(titles[seed%3].replace(/\s+/g,' ').trim());
-  const etat=ETATS[o.condition]||'';
-  const lines={
-    def:o.defects?`⚠️ À noter : ${o.defects}`:'',
-    size:o.size?`📏 Taille : ${o.size}${style?` – coupe ${style}`:''}`:(style?`✂️ Coupe ${style}`:''),
-    meas:o.measures?`📐 Mesures : ${o.measures}`:'',
-    mat:o.material?`🧵 Matière : ${o.material}`:'',
-    color:o.color?`🎨 Couleur : ${o.color}`:'',
-    brand:brand?`🏷️ Marque : ${brand}`:''
-  };
-  const intro=[
-    `✨ ${cap([type,brand,color].filter(Boolean).join(' '))}`,
-    `${cap(type)}${color?' '+color:''}${style?', '+style:''}${brand?' de chez '+brand:''} 🤍`,
-    `${cap(type)}${mat?' en '+mat:''}${color?', coloris '+color:''}${brand?' – '+brand:''} ✨`
-  ][seed%3];
-  let body;
-  if(seed%3===1){
-    body=[intro,'',etat,lines.def,'',[lines.brand,lines.size,lines.meas,lines.mat,lines.color].filter(Boolean).join('\n')];
-  }else if(seed%3===2){
-    body=[intro,'','• '+etat,lines.def&&'• '+lines.def.replace('⚠️ ',''),o.size&&`• Taille ${o.size}`,o.measures&&`• Mesures : ${o.measures}`,o.material&&`• Matière : ${o.material}`,style&&`• Coupe ${style}`];
-  }else{
-    body=[intro,etat,lines.def,'',lines.size,lines.meas,lines.mat];
-  }
-  const tail=['',S.envoi,'💬 Une question ou envie d\'un lot ? Écris-moi !',S.signature];
-  let text=[...body,...tail].filter(l=>l!==undefined&&l!==null&&l!==false).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  const titles=[[type,brand,color,mat,g],[type,style,color,brand,g],[brand,type,mat,color,g]];
+  const title=cap(titles[v].filter(Boolean).join(' ').replace(/\s+/g,' ').trim()+sizeT);
+  const ti=TYPE_INFO.find(([re])=>re.test(type)), ci=CAT_INFO[o.category];
+  const typeSentence=ti?ti[1]:ci[0], matSentence=(MAT_INFO.find(([re])=>re.test(o.material||''))||[])[1]||'';
+  const head=cap([type,brand,color].filter(Boolean).join(' '))+(mat?` en ${mat}`:'')+(g?`, pour ${g}`:'')+'.';
+  const pres=[typeSentence,matSentence,style?`Style ${style}.`:'',o.details?`Détails : ${o.details.replace(/\.$/,'')}.`:''].filter(Boolean).join(' ');
+  const etat=(ETATS[o.condition]||'').replace(/^Article /,'').replace(/^en /,'');
+  const specs=[
+    `État : ${cap(etat)}`,
+    o.defects&&`À noter : ${o.defects}`,
+    o.size&&`Taille : ${o.size}`,
+    o.measures&&`Mesures : ${o.measures}`,
+    o.material&&`Matière : ${o.material}`,
+    o.color&&`Couleur : ${o.color}`,
+    brand&&`Marque : ${brand}`
+  ].filter(Boolean);
+  const closing=[S.envoi,'Je reste disponible pour toute question ou pour une offre sur un lot.'].filter(Boolean).join('\n');
+  let parts;
+  if(v===1)parts=[head+' '+pres,specs.map(l=>'- '+l).join('\n'),closing,S.signature];
+  else if(v===2)parts=[head,specs.map(l=>'• '+l).join('\n'),pres,closing,S.signature];
+  else parts=[head,pres,specs.join('\n'),closing,S.signature];
+  let text=parts.filter(Boolean).join('\n\n').trim();
   if(S.hashtags){
-    const tags=[type,brand,o.color&&o.color.split(' ')[0],o.material,o.style,CATS[o.category].label].filter(Boolean).map(slugTag).filter((t,i,a)=>t.length>2&&a.indexOf(t)===i).slice(0,8);
+    const gw=g==='femme'?'femme':g==='homme'?'homme':g==='enfant'?'enfant':'';
+    const base=slugTag(type).slice(1);
+    const raw=[type,gw&&base+gw,...(ti?ti[2]:[]),...ci[1],brand,o.color&&o.color.split(' ')[0],o.material,o.style,gw&&'mode'+gw,...GENERIC_TAGS];
+    const tags=raw.filter(Boolean).map(slugTag).filter((t,i,a)=>t.length>2&&a.indexOf(t)===i).slice(0,20);
     if(tags.length)text+='\n\n'+tags.join(' ');
   }
   return{title,description:text};
@@ -648,6 +663,15 @@ function autoGen(force){
 }
 function updateTitleCount(){const n=$('#o_title').value.length;$('#titleCount').textContent=`${n} caractères`}
 $$('#tab-studio .card input, #tab-studio .card select').forEach(el=>{if(el.id.startsWith('f_'))el.addEventListener('input',()=>autoGen())});
+F('type').addEventListener('input',()=>{
+  const t=F('type').value.trim();if(!t)return;
+  let cat=null;
+  if(/basket|sneaker|bott|escarpin|sandale|mule|mocassin|ballerine|derbie|talon|claquette|chaussure/i.test(t))cat='chaussures';
+  else if(/sac|pochette|portefeuille/i.test(t))cat='sac';
+  else if(CATS.accessoire.types.some(x=>x.toLowerCase()===t.toLowerCase())||/ceinture|écharpe|foulard|bonnet|casquette|chapeau|gants|lunettes|collier|bracelet|boucles|montre|bijou/i.test(t))cat='accessoire';
+  else if(CATS.vetement.types.some(x=>t.toLowerCase().startsWith(x.toLowerCase())))cat='vetement';
+  if(cat&&cat!==studio.cat){studio.cat=cat;renderCatSeg();studio.photos.forEach(refreshPhoto);autoGen()}
+});
 $('#o_title').addEventListener('input',()=>{studio.manualTitle=true;updateTitleCount()});
 $('#o_desc').addEventListener('input',()=>{studio.manualDesc=true});
 $('#regen').addEventListener('click',()=>{studio.genSeed++;autoGen(true)});
@@ -724,8 +748,8 @@ function openItem(it){
   ${isRelance(it)?`<div class="hint">En ligne depuis ${daysSince(it.onlineAt)} jours. Pense à baisser un peu le prix ou à republier l'annonce avec une nouvelle photo de couverture.<div class="btns"><button class="btn small" id="m_relance">♻️ Je l'ai republié (−10 %)</button></div></div>`:''}
   <label for="m_status">Statut</label><select id="m_status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===it.status?'selected':''}>${v}</option>`).join('')}</select>
   <div class="row">${f('price','Prix de vente (€)',it.price,'text','inputmode="decimal"')}${f('soldPrice','Prix réellement vendu (€)',it.soldPrice||'','text','inputmode="decimal" placeholder="si différent"')}</div>
-  <div class="row3">${f('buyPrice','Prix d\'achat (€)',it.buyPrice,'text','inputmode="decimal"')}${f('shipIn','Port fournisseur (€)',it.shipIn,'text','inputmode="decimal"')}${f('packaging','Emballage (€)',it.packaging,'text','inputmode="decimal"')}</div>
-  <div class="row3">${f('otherCosts','Autres frais (€)',it.otherCosts||'','text','inputmode="decimal" placeholder="boost…"')}${f('qty','Quantité',it.qty||1,'text','inputmode="numeric"')}${f('supplier','Fournisseur',it.supplier)}</div>
+  <div class="row3">${f('buyPrice','Prix d\'achat (€)',it.buyPrice,'text','inputmode="decimal"')}${f('shipIn','Port fournisseur (€)',it.shipIn,'text','inputmode="decimal"')}${f('otherCosts','Autres frais (€)',it.otherCosts||'','text','inputmode="decimal" placeholder="boost…"')}</div>
+  <div class="row">${f('qty','Quantité',it.qty||1,'text','inputmode="numeric"')}${f('supplier','Fournisseur',it.supplier)}</div>
   <label for="m_account">Compte Vinted</label><select id="m_account">${[...new Set([...accountsList(),it.account].filter(Boolean))].map(a=>`<option ${a===it.account?'selected':''}>${esc(a)}</option>`).join('')}</select>
   <div class="row">${f('buyDate','Date d\'achat',it.buyDate,'date')}${f('onlineAt','Mis en ligne le',it.onlineAt,'date')}</div>
   <div class="row">${f('soldAt','Vendu le',it.soldAt,'date')}${f('shippedAt','Expédié le',it.shippedAt,'date')}</div>
@@ -734,7 +758,7 @@ function openItem(it){
   <label for="m_notes">Notes perso</label><input id="m_notes" value="${esc(it.notes||'')}" placeholder="ex : n° de suivi, acheteur…">
   <div class="marginbox" id="m_margin"></div>
   <div class="btns"><button class="btn primary" id="m_save">Enregistrer</button><button class="btn" id="m_dup">Dupliquer</button><button class="btn danger" id="m_del">Supprimer</button></div>`);
-  const read=()=>{const g=k=>$('#m_'+k).value;return{...it,status:g('status'),price:num(g('price')),soldPrice:num(g('soldPrice')),buyPrice:num(g('buyPrice')),shipIn:num(g('shipIn')),packaging:num(g('packaging')),otherCosts:num(g('otherCosts')),qty:Math.max(1,Math.round(num(g('qty')))||1),supplier:g('supplier').trim(),buyDate:g('buyDate'),onlineAt:g('onlineAt'),soldAt:g('soldAt'),shippedAt:g('shippedAt'),title:g('title').trim(),description:g('description'),notes:g('notes'),account:g('account')}};
+  const read=()=>{const g=k=>$('#m_'+k).value;return{...it,status:g('status'),price:num(g('price')),soldPrice:num(g('soldPrice')),buyPrice:num(g('buyPrice')),shipIn:num(g('shipIn')),otherCosts:num(g('otherCosts')),qty:Math.max(1,Math.round(num(g('qty')))||1),supplier:g('supplier').trim(),buyDate:g('buyDate'),onlineAt:g('onlineAt'),soldAt:g('soldAt'),shippedAt:g('shippedAt'),title:g('title').trim(),description:g('description'),notes:g('notes'),account:g('account')}};
   const upd=()=>{const o=read(),rev=num(o.soldPrice)||num(o.price),p=profitOf(o,rev);$('#m_margin').innerHTML=`<div><b>${eur(costOf(o))}</b><span>Coût</span></div><div><b class="${p>=0?'pos':'neg'}">${eur(p)}</b><span>Bénéfice net</span></div><div><b>${rev?Math.round(p/rev*100)+' %':'–'}</b><span>Marge</span></div>`};
   upd();$('#sheet').addEventListener('input',upd);
   $('#m_status').addEventListener('change',e=>{const s=e.target.value;if(s==='enligne'&&!$('#m_onlineAt').value)$('#m_onlineAt').value=today();if(SOLD(s)&&!$('#m_soldAt').value)$('#m_soldAt').value=today();if(s==='expedie'&&!$('#m_shippedAt').value)$('#m_shippedAt').value=today();upd()});
@@ -803,7 +827,7 @@ $('#expRecettes').addEventListener('click',async()=>{
 });
 $('#expAchats').addEventListener('click',async()=>{
   const y=$('#expYear').value,rows=(await itemsAll()).filter(i=>(i.buyDate||i.createdAt||'').startsWith(y)).sort((a,b)=>(a.buyDate||'').localeCompare(b.buyDate||''));
-  download(`registre-achats-${y}.csv`,csv([['Date d\'achat','Fournisseur','Article','Quantité','Prix unitaire (€)','Port + emballage unitaire (€)','Total (€)'],...rows.map(i=>{const q=i.qty||1,extra=num(i.shipIn)+num(i.packaging);return[fr(i.buyDate||i.createdAt),i.supplier||'',i.title,q,num(i.buyPrice),extra,(num(i.buyPrice)+extra)*q]})]));
+  download(`registre-achats-${y}.csv`,csv([['Date d\'achat','Fournisseur','Article','Quantité','Prix unitaire (€)','Port unitaire (€)','Total (€)'],...rows.map(i=>{const q=i.qty||1,extra=num(i.shipIn)+num(i.packaging);return[fr(i.buyDate||i.createdAt),i.supplier||'',i.title,q,num(i.buyPrice),extra,(num(i.buyPrice)+extra)*q]})]));
 });
 const blobToDataURL=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
 const dataURLToBlob=async u=>(await fetch(u)).blob();
@@ -828,7 +852,7 @@ $('#restoreIn').addEventListener('change',async e=>{
 });
 
 /* ---------------- RÉGLAGES ---------------- */
-function mergeSettings(s){const o=structuredClone(DEFAULT_SETTINGS);Object.assign(o,s||{});o.zones=structuredClone(DEFAULT_SETTINGS.zones);for(const k in o.zones)Object.assign(o.zones[k],(s&&s.zones&&s.zones[k])||{});return o}
+function mergeSettings(s){const o=structuredClone(DEFAULT_SETTINGS);Object.assign(o,s||{});if(/^📦/.test(o.envoi||''))o.envoi=DEFAULT_SETTINGS.envoi;o.zones=structuredClone(DEFAULT_SETTINGS.zones);for(const k in o.zones)Object.assign(o.zones[k],(s&&s.zones&&s.zones[k])||{});return o}
 function drawBgPreview(cat){
   const c=$(`#bgp_${cat}`);if(!c)return;const W=240,[w0,h0]=outSize(),H=Math.round(W*h0/w0);c.width=W;c.height=H;const ctx=c.getContext('2d');
   drawBackground(ctx,W,H,cat);const z=S.zones[cat];ctx.setLineDash([6,4]);ctx.strokeStyle='rgba(47,111,98,.95)';ctx.lineWidth=2;ctx.strokeRect(W*(1-z.w)/2,z.cy*H-z.h*H/2,z.w*W,z.h*H);
